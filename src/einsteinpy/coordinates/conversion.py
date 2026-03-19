@@ -65,8 +65,8 @@ class CartesianConversion:
                 self.y_si,
                 self.z_si,
                 self.v_x_si,
-                self.v_y_si,
                 self.v_z_si,
+                self.v_y_si,
             )
 
         return self.t_si, self.x_si, self.y_si, self.z_si
