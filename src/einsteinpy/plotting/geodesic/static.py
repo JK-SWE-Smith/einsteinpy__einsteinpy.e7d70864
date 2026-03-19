@@ -43,76 +43,6 @@ class StaticGeodesicPlotter:
                 PendingDeprecationWarning,
             )
 
-    def _draw_bh(self, a, figsize=(6, 6)):
-        """
-        Plots the Black Hole in 3D
-
-        Parameters
-        ----------
-        a : float
-            Dimensionless Spin Parameter of the Black Hole
-            ``0 <= a <= 1``
-        figsize : tuple, optional
-            2-Tuple of Figure Size in inches
-            Defaults to ``(6, 6)``
-
-        """
-        self.fig, self.ax = plt.subplots(figsize=figsize)
-        fontsize = max(figsize) + 3
-        self.fig.set_size_inches(figsize)
-        self.ax = plt.axes(projection="3d")
-        self.ax.set_xlabel("$X\\:(GM/c^2)$", fontsize=fontsize)
-        self.ax.set_ylabel("$Y\\:(GM/c^2)$", fontsize=fontsize)
-        self.ax.set_zlabel("$Z\\:(GM/c^2)$", fontsize=fontsize)
-
-        theta, phi = np.linspace(0, 2 * np.pi, 50), np.linspace(0, np.pi, 50)
-        THETA, PHI = np.meshgrid(theta, phi)
-
-        # Outer Event Horizon
-        rh_outer = 1 + np.sqrt(1 - a**2)
-
-        XH = rh_outer * np.sin(PHI) * np.cos(THETA)
-        YH = rh_outer * np.sin(PHI) * np.sin(THETA)
-        ZH = rh_outer * np.cos(PHI)
-
-        surface1 = self.ax.plot_surface(
-            XH,
-            YH,
-            ZH,
-            rstride=1,
-            cstride=1,
-            color=self.bh_colors[0],
-            antialiased=False,
-            alpha=0.2,
-            label="BH Event Horizon (Outer)",
-        )
-
-        surface1._facecolors2d = surface1._facecolor3d
-        surface1._edgecolors2d = surface1._edgecolor3d
-
-        # Outer Ergosphere
-        if self.draw_ergosphere:
-            rE_outer = 1 + np.sqrt(1 - (a * np.cos(THETA) ** 2))
-
-            XE = rE_outer * np.sin(PHI) * np.sin(THETA)
-            YE = rE_outer * np.sin(PHI) * np.cos(THETA)
-            ZE = rE_outer * np.cos(PHI)
-
-            surface2 = self.ax.plot_surface(
-                XE,
-                YE,
-                ZE,
-                rstride=1,
-                cstride=1,
-                color=self.bh_colors[1],
-                antialiased=False,
-                alpha=0.1,
-                label="BH Ergosphere (Outer)",
-            )
-
-            surface2._facecolors2d = surface2._facecolor3d
-            surface2._edgecolors2d = surface2._edgecolor3d
-
     def _draw_bh_2D(self, a, figsize=(6, 6)):
         """
         Plots the Black Hole in 2D
@@ -394,21 +324,3 @@ class StaticGeodesicPlotter:
 
         """
         self.fig.clf()
-
-    def save(self, name="Geodesic.png"):
-        """
-        Saves plot locally
-        Should be called before ``show()``, as
-        ``show()`` erases current figure's contents.
-
-        Parameters
-        ----------
-        name : str, optional
-            Name of the file, with extension
-            Defaults to ``Geodesic.png``
-
-        """
-        if self.ax.name != "3d" and name == "Geodesic.png":
-            name = "Parametric.png"
-
-        plt.savefig(name)
