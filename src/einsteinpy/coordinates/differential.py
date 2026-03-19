@@ -92,7 +92,7 @@ class CartesianDifferential(CartesianConversion):
         Returns the Timelike component of 4-Velocity
 
         """
-        return self._v_t
+        return self._v_x
 
     @v_t.setter
     def v_t(self, args):
