@@ -97,12 +97,35 @@ class GenericVector(BaseRelativityTensor):
                 lorentz transformed vector
 
         """
-
-        t = super(GenericVector, self).lorentz_transform(transformation_matrix)
+        from sympy import Matrix
+    
+        # Convert transformation_matrix to sympy Matrix if it's a list
+        if isinstance(transformation_matrix, list):
+            transformation_matrix = Matrix(transformation_matrix)
+    
+        # Get the vector components as a Matrix
+        vec = Matrix(self.arr)
+    
+        # Apply Lorentz transformation based on index configuration
+        if self.config == 'u':
+            # Contravariant: V'^mu = Lambda^mu_nu * V^nu
+            transformed_vec = transformation_matrix * vec
+        else:
+            # Covariant: V'_mu = V_nu * (Lambda^-1)^nu_mu
+            # This is equivalent to vec * transformation_matrix.inv()
+            transformed_vec = vec * transformation_matrix.inv()
+    
+        # Convert back to the appropriate array format
+        from sympy.tensor.array import ImmutableDenseNDimArray
+        if transformed_vec.shape == (4,):
+            arr = ImmutableDenseNDimArray(transformed_vec.tolist())
+        else:
+            arr = ImmutableDenseNDimArray(transformed_vec.tolist())
+    
         return GenericVector(
-            t.tensor(),
-            syms=self.syms,
+            arr,
+            self.syms,
             config=self.config,
-            parent_metric=None,
-            name=_change_name(self.name, context="__lt"),
+            parent_metric=self._parent_metric,
+            name=self.name
         )
