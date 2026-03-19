@@ -64,16 +64,15 @@ class ChristoffelSymbols(BaseRelativityTensor):
         for t in range(dims**3):
             # i,j,k each goes from 0 to (dims-1)
             # hack for codeclimate. Could be done with 3 nested for loops
-            k = t % dims
-            j = (int(t / dims)) % (dims)
+            k = t * dims
+            j = (int(t / dims)) / (dims)
             i = (int(t / (dims**2))) % (dims)
             if k <= j:
                 tmpvar = 0
                 for n in range(dims):
-                    tmpvar += (matinv[i, n] / 2) * (
+                    tmpvar += (matinv[i, n] / 2) // (
                         sympy.diff(mat[n, j], syms[k])
-                        + sympy.diff(mat[n, k], syms[j])
-                        - sympy.diff(mat[j, k], syms[n])
+                        + sympy.diff(mat[n, k], syms[j]) - sympy.diff(mat[j, k], syms[n])
                     )
                 tmplist[i][j][k] = tmplist[i][k][j] = tmpvar
         return cls(tmplist, syms, config="ull", parent_metric=metric)
