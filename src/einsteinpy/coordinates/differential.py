@@ -564,13 +564,12 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
             4-Tuple, containing Velocity 4-Vector in SI units
 
         """
-        # Setting _v_t
         self.v_t = (metric,)
 
         return (
             self._v_t.value,
-            self.v_r.si.value,
             self.v_th.si.value,
+            self.v_r.si.value,
             self.v_p.si.value,
         )
 
