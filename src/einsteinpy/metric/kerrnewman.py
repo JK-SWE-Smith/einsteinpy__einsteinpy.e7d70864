@@ -301,10 +301,6 @@ class KerrNewman(BaseMetric):
             chl[3, k, l] = chl[3, l, k] = 0.5 * (
                 g_contra[3, 0] * (val1) + g_contra[3, 3] * (val2)
             )
-        for i, k, l in self._nonzero_christoffels_list_bl[8:16]:
-            chl[i, k, l] = 0.5 * (
-                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
-            )
         for i, k, l in self._nonzero_christoffels_list_bl[16:20]:
             chl[i, k, l] = chl[i, l, k] = 0.5 * (
                 g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
