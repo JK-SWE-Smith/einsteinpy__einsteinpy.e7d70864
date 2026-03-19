@@ -277,15 +277,6 @@ class InteractiveGeodesicPlotter:
             yaxis_title=f"X{coordinates[1]} (GM/c^2)",
         )
 
-        if title:
-            self.fig.layout.title = {
-                "text": title,
-                "x": 0.46,
-                "xanchor": "center",
-                "y": 0.9,
-                "yanchor": "top",
-            }
-
     def parametric_plot(
         self,
         geodesic,
