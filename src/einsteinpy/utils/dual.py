@@ -31,97 +31,140 @@ class DualNumber:
             Directional Derivative
 
         """
-        self.val = float(val)
-        self.deriv = float(deriv)
+        self.val = val
+        self.deriv = deriv
 
     def __str__(self):
-        return f"DualNumber({self.val}, {self.deriv})"
+        """TODO: Implement this function"""
+        return f"{self.val} + {self.deriv}ε"
 
     def __repr__(self):
-        return self.__str__()
+        """TODO: Implement this function"""
+        return f"DualNumber({self.val}, {self.deriv})"
 
     def __add__(self, other):
+        """TODO: Implement this function"""
         if isinstance(other, DualNumber):
             return DualNumber(self.val + other.val, self.deriv + other.deriv)
-
-        return DualNumber(self.val + other, self.deriv)
-
+        else:
+            return DualNumber(self.val + other, self.deriv)
     __radd__ = __add__
 
     def __sub__(self, other):
+        """TODO: Implement this function"""
         if isinstance(other, DualNumber):
             return DualNumber(self.val - other.val, self.deriv - other.deriv)
-
-        return DualNumber(self.val - other, self.deriv)
+        else:
+            return DualNumber(self.val - other, self.deriv)
 
     def __rsub__(self, other):
+        """TODO: Implement this function"""
         if isinstance(other, DualNumber):
             return DualNumber(other.val - self.val, other.deriv - self.deriv)
-
-        return DualNumber(other, 0) - self
+        else:
+            return DualNumber(other - self.val, -self.deriv)
 
     def __mul__(self, other):
+        """TODO: Implement this function"""
         if isinstance(other, DualNumber):
+            # (a + bε)(c + dε) = ac + (ad + bc)ε
             return DualNumber(
-                self.val * other.val, self.deriv * other.val + self.val * other.deriv
+                self.val * other.val,
+                self.val * other.deriv + self.deriv * other.val
             )
-
-        return DualNumber(self.val * other, self.deriv * other)
-
+        else:
+            return DualNumber(self.val * other, self.deriv * other)
     __rmul__ = __mul__
 
     def __truediv__(self, other):
+        """TODO: Implement this function"""
         if isinstance(other, DualNumber):
-            if self.val == 0 and other.val == 0:
-                return DualNumber(self.deriv / other.deriv, 0.0)
-
+            # (a + bε)/(c + dε) = a/c + (bc - ad)/c² * ε
             return DualNumber(
                 self.val / other.val,
-                (self.deriv * other.val - self.val * other.deriv) / (other.val**2),
+                (self.deriv * other.val - self.val * other.deriv) / (other.val ** 2)
             )
-
-        return DualNumber(self.val / other, self.deriv / other)
+        else:
+            return DualNumber(self.val / other, self.deriv / other)
 
     def __rtruediv__(self, other):
+        """TODO: Implement this function"""
+        # other / self = other / (a + bε)
+        # = other/a - other*b/a² * ε
         if isinstance(other, DualNumber):
-            if self.val == 0 and other.val == 0:
-                return DualNumber(other.deriv / self.deriv, 0.0)
-
-            return DualNumber(
-                other.val / self.val,
-                (other.deriv * self.val - other.val * self.deriv) / (self.val**2),
-            )
-
-        return DualNumber(other, 0).__truediv__(self)
+            return other.__truediv__(self)
+        else:
+            return DualNumber(other / self.val, -other * self.deriv / (self.val ** 2))
 
     def __eq__(self, other):
-        return (self.val == other.val) and (self.deriv == other.deriv)
+        """TODO: Implement this function"""
+        if isinstance(other, DualNumber):
+            return self.val == other.val and self.deriv == other.deriv
+        else:
+            return self.val == other and self.deriv == 0
 
     def __ne__(self, other):
-        return not (self == other)
+        """TODO: Implement this function"""
+        return not self.__eq__(other)
 
     def __neg__(self):
+        """TODO: Implement this function"""
         return DualNumber(-self.val, -self.deriv)
 
     def __pow__(self, power):
+        """TODO: Implement this function"""
+        # (a + bε)^n = a^n + n*a^(n-1)*b*ε
         return DualNumber(
-            self.val**power, self.deriv * power * self.val ** (power - 1)
+            self.val ** power,
+            power * (self.val ** (power - 1)) * self.deriv
         )
 
     def sin(self):
-        return DualNumber(np.sin(self.val), self.deriv * np.cos(self.val))
+        """TODO: Implement this function"""
+        # sin(a + bε) = sin(a) + cos(a)*b*ε
+        import math
+        return DualNumber(
+            math.sin(self.val),
+            math.cos(self.val) * self.deriv
+        )
 
     def cos(self):
-        return DualNumber(np.cos(self.val), -self.deriv * np.sin(self.val))
+        """TODO: Implement this function"""
+        # cos(a + bε) = cos(a) - sin(a)*b*ε
+        import math
+        return DualNumber(
+            math.cos(self.val),
+            -math.sin(self.val) * self.deriv
+        )
 
     def tan(self):
-        return np.sin(self) / np.cos(self)
+        """TODO: Implement this function"""
+        # tan(a + bε) = tan(a) + sec²(a)*b*ε
+        import math
+        sec_sq = 1 / (math.cos(self.val) ** 2)
+        return DualNumber(
+            math.tan(self.val),
+            sec_sq * self.deriv
+        )
 
     def log(self):
-        return DualNumber(np.log(self.val), self.deriv / self.val)
+        """TODO: Implement this function"""
+        # log(a + bε) = log(a) + (1/a)*b*ε
+        import math
+        return DualNumber(
+            math.log(self.val),
+            self.deriv / self.val
+        )
 
     def exp(self):
-        return DualNumber(np.exp(self.val), self.deriv * np.exp(self.val))
+        """TODO: Implement this function"""
+        # exp(a + bε) = exp(a) + exp(a)*b*ε
+        import math
+        exp_val = math.exp(self.val)
+        return DualNumber(
+            exp_val,
+            exp_val * self.deriv
+        )
 
 
 def _deriv(func, x):
