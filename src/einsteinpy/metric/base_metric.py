@@ -212,6 +212,7 @@ class BaseMetric:
         return np.sqrt(BaseMetric.sigma(r, theta, M, a))
 
     @staticmethod
+    @staticmethod
     def schwarzschild_radius(M):
         """
         Returns Schwarzschild Radius
@@ -226,9 +227,9 @@ class BaseMetric:
         float
             Schwarzschild Radius for a given mass
         """
-        (M,) = primitive(M)
-
-        return 2 * _G * M / _c**2
+        M = primitive(M)
+        r_s = 2 * _G * M / _c**2
+        return r_s
 
     @staticmethod
     def alpha(M, a):
