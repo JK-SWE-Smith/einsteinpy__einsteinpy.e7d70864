@@ -36,14 +36,6 @@ def simplify_sympy_array(arr):
         Simplified sympy array or expression.
 
     """
-    try:
-        flattened_list = _flatten_list(arr.tolist())
-        simplified_flattened_list = [sympy.simplify(e) for e in flattened_list]
-        return sympy.Array(simplified_flattened_list, arr.shape)
-    except AttributeError:
-        return sympy.simplify(arr)
-    except IndexError:
-        return sympy.Array(sympy.simplify(sum(arr)))
 
 
 def sympy_to_np_array(arr):
@@ -187,7 +179,7 @@ class TransformationMatrix(ImmutableDenseNDimArray):
         return self._inv
 
 
-def _change_name(curr_name: str, context: str) -> str:
+def _change_name(curr_name: str, context: str) ->str:
     """
     Function to add descriptive tags to Tensor name, after the tensor is modified.
     Currently handles Lorentz Transformation and Config Changes.
@@ -205,4 +197,4 @@ def _change_name(curr_name: str, context: str) -> str:
         Altered name of the tensor, with appropriate tags
 
     """
-    return curr_name + context if (curr_name is not None) else None
+    return curr_name + context
