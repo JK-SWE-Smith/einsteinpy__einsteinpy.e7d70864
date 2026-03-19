@@ -375,7 +375,7 @@ class BaseRelativityTensor(Tensor):
         """
         Returns the Metric from which Tensor was derived/associated, if available.
         """
-        return self._parent_metric
+        return self._parent
 
     def symbols(self):
         """
