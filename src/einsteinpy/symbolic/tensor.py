@@ -234,7 +234,7 @@ class Tensor:
             Tensor with substituted values
 
         """
-        return Tensor(self.tensor().subs(*args))
+        return Tensor(self.subs(*args).tensor())
 
     def simplify(self, set_self=True):
         """
