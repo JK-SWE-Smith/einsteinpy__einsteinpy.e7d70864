@@ -114,11 +114,59 @@ class EinsteinTensor(BaseRelativityTensor):
                 lorentz transformed tensor
 
         """
-        t = super(EinsteinTensor, self).lorentz_transform(transformation_matrix)
+        from sympy import TensorProduct, tensorcontraction, tensorproduct
+        from sympy.tensor.array import Array
+    
+        # Convert to sympy array if needed
+        if not isinstance(transformation_matrix, Array):
+            transformation_matrix = Array(transformation_matrix)
+    
+        # Get the tensor data
+        tensor_arr = self.tensor()
+    
+        # Get the inverse (transpose) of the transformation matrix for covariant indices
+        # For Lorentz transformations (orthogonal), inverse = transpose
+        inverse_transformation = transformation_matrix.transpose()
+    
+        # Apply transformation based on index configuration
+        if self.config == 'uu':
+            # Both indices are contravariant (upper)
+            # T'^{ij} = Lambda^{i}_{k} Lambda^{j}_{l} T^{kl}
+            # First contract over k (index 1 of Lambda with index 0 of T)
+            t1 = tensorproduct(transformation_matrix, tensor_arr)
+            t2 = tensorcontraction(t1, (0, 2))
+            # Then contract over l (index 1 of Lambda with index 0 of result)
+            t3 = tensorproduct(transformation_matrix, t2)
+            transformed = tensorcontraction(t3, (0, 2))
+        elif self.config == 'll':
+            # Both indices are covariant (lower)
+            # T'_{ij} = Lambda_{k}^{i} Lambda_{l}^{j} T^{kl}
+            # Using inverse transpose for covariant transformation
+            t1 = tensorproduct(inverse_transformation, tensor_arr)
+            t2 = tensorcontraction(t1, (0, 2))
+            t3 = tensorproduct(inverse_transformation, t2)
+            transformed = tensorcontraction(t3, (0, 2))
+        elif self.config == 'ul':
+            # First index upper, second index lower
+            # T'^{i}_{j} = Lambda^{i}_{k} Lambda_{l}^{j} T^{k}_{l}
+            t1 = tensorproduct(transformation_matrix, tensor_arr)
+            t2 = tensorcontraction(t1, (0, 2))
+            t3 = tensorproduct(inverse_transformation, t2)
+            transformed = tensorcontraction(t3, (0, 2))
+        elif self.config == 'lu':
+            # First index lower, second index upper
+            # T'^{i}_{j} = Lambda_{k}^{i} Lambda^{j}_{l} T^{k}_{l}
+            t1 = tensorproduct(inverse_transformation, tensor_arr)
+            t2 = tensorcontraction(t1, (0, 2))
+            t3 = tensorproduct(transformation_matrix, t2)
+            transformed = tensorcontraction(t3, (0, 2))
+        else:
+            raise ValueError(f"Unknown configuration: {self.config}")
+    
         return EinsteinTensor(
-            t.tensor(),
-            syms=self.syms,
-            config=self._config,
-            parent_metric=None,
-            name=_change_name(self.name, context="__lt"),
+            transformed,
+            self.syms,
+            config=self.config,
+            parent_metric=self._parent_metric,
+            name=self.name,
         )
