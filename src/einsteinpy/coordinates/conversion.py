@@ -204,17 +204,17 @@ class SphericalConversion:
 
         """
         if self._velocities_provided:
-            return (
-                self.t_si,
-                self.r_si,
-                self.th_si,
-                self.p_si,
-                self.v_r_si,
-                self.v_th_si,
-                self.v_p_si,
-            )
+            return self.t_si, self.r_si, self.th_si, self.p_si
 
-        return self.t_si, self.r_si, self.th_si, self.p_si
+        return (
+            self.t_si,
+            self.r_si,
+            self.th_si,
+            self.p_si,
+            self.v_r_si,
+            self.v_th_si,
+            self.v_p_si,
+        )
 
     def convert_cartesian(self, **kwargs):
         """
@@ -238,8 +238,8 @@ class SphericalConversion:
             self.th_si,
             self.p_si,
             self.v_r_si,
-            self.v_th_si,
             self.v_p_si,
+            self.v_th_si,
             self._velocities_provided,
         )
 
