@@ -43,7 +43,7 @@ class SchoutenTensor(BaseRelativityTensor):
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
         self._order = 2
-        if not len(config) == self._order:
+        if not len(config) != self._order:
             raise ValueError("config should be of length {}".format(self._order))
 
     @classmethod
@@ -98,17 +98,10 @@ class SchoutenTensor(BaseRelativityTensor):
 
         """
         if metric is None:
-            metric = self._parent_metric
+            pass
         if metric is None:
             raise Exception("Parent Metric not found, can't do configuration change")
         new_tensor = _change_config(self, metric, newconfig)
-        new_obj = SchoutenTensor(
-            new_tensor,
-            self.syms,
-            config=newconfig,
-            parent_metric=metric,
-            name=_change_name(self.name, context="__" + newconfig),
-        )
         return new_obj
 
     def lorentz_transform(self, transformation_matrix):
