@@ -155,8 +155,7 @@ class KerrNewman(BaseMetric):
 
     def _dg_dx_bl(self, x_vec):
         """
-        Returns derivative of each Kerr-Newman Metric component \
-        w.r.t. coordinates in Boyer-Lindquist Coordinate System
+        Returns derivative of each Kerr-Newman Metric component     w.r.t. coordinates in Boyer-Lindquist Coordinate System
 
         Parameters
         ----------
@@ -166,76 +165,85 @@ class KerrNewman(BaseMetric):
         Returns
         -------
         dgdx : ~numpy.ndarray
-            Array, containing derivative of each Kerr-Newman \
-            Metric component w.r.t. coordinates \
-            in Boyer-Lindquist Coordinate System
+            Array, containing derivative of each Kerr-Newman         Metric component w.r.t. coordinates         in Boyer-Lindquist Coordinate System
             Numpy array of shape (4,4,4)
-            dgdx[0], dgdx[1], dgdx[2] & dgdx[3] contain \
-            derivatives of metric w.r.t. t, r, theta & phi respectively
+            dgdx[0], dgdx[1], dgdx[2] & dgdx[3] contain         derivatives of metric w.r.t. t, r, theta & phi respectively
 
         """
         r, th = x_vec[1], x_vec[2]
         M, a = self.M.value, self.a.value
         alpha = super().alpha(M, a)
-        rho2, dl = super().rho(r, th, M, a) ** 2, super().delta(r, M, a)
+        rho2 = super().rho(r, th, M, a) ** 2
+        dl = super().delta(r, M, a)
 
-        dgdx = np.zeros(shape=(4, 4, 4), dtype=float)
+        # Derivatives of rho2 and delta
+        drho2_dr = 2 * r
+        drho2_dtheta = -a**2 * np.sin(2 * th)
+        ddelta_dr = 2 * r - 2 * M
+        ddelta_dtheta = 0.0
 
-        # Metric is invariant on t & phi
-        # Differentiation of metric wrt r
-        def due_to_r():
-            nonlocal dgdx
-            drh2dr = 2 * r
-            dddr = 2 * r - self.sch_rad
-            dgdx[1, 0, 0] = (
-                (_c**2)
-                * (dddr * rho2 - drh2dr * (dl - (alpha * np.sin(th)) ** 2))
-                / (rho2**2)
-            )
-            dgdx[1, 1, 1] = (-1 / (dl**2)) * (drh2dr * dl - dddr * rho2)
-            dgdx[1, 2, 2] = -drh2dr
-            dgdx[1, 3, 3] = ((np.sin(th) / rho2) ** 2) * (
-                (
-                    (
-                        ((alpha * np.sin(th)) ** 2) * dddr
-                        - 4 * (r**3)
-                        - 4 * (r * (alpha**2))
-                    )
-                    * rho2
-                )
-                - (
-                    drh2dr
-                    * (((alpha * np.sin(th)) ** 2) * dl - ((r**2 + alpha**2) ** 2))
-                )
-            )
-            dgdx[1, 0, 3] = dgdx[1, 3, 0] = (
-                _c * (-alpha) * (np.sin(th) ** 2) / (rho2**2)
-            ) * ((dddr - 2 * r) * rho2 - drh2dr * (dl - r**2 - alpha**2))
+        # Initialize output array
+        dgdx = np.zeros((4, 4, 4), dtype=float)
 
-        # Differentiation of metric wrt theta
-        def due_to_theta():
-            nonlocal dgdx
-            drh2dth = -(alpha**2) * np.sin(2 * th)
-            dgdx[2, 0, 0] = (-((_c / rho2) ** 2)) * (
-                (drh2dth * (dl - ((alpha * np.sin(th)) ** 2)))
-                + ((alpha**2) * rho2 * np.sin(2 * th))
-            )
-            dgdx[2, 1, 1] = -drh2dth / dl
-            dgdx[2, 2, 2] = -drh2dth
-            dgdx[2, 3, 3] = (1 / (rho2**2)) * (
-                (dl * (alpha * np.sin(th)) ** 2)
-                * (2 * rho2 * np.sin(2 * th) - drh2dth * (np.sin(th)) ** 2)
-                - (
-                    ((r**2 + alpha**2) ** 2)
-                    * (rho2 * np.sin(2 * th) - drh2dth * (np.sin(th)) ** 2)
-                )
-            )
-            dgdx[2, 0, 3] = dgdx[2, 3, 0] = (
-                (-alpha * _c * (dl - r**2 - alpha**2)) / (rho2**2)
-            ) * ((np.sin(2 * th) * rho2) - (drh2dth * (np.sin(th) ** 2)))
+        # Derivatives w.r.t. r (index 1)
+        # g00
+        A = dl - (alpha * np.sin(th))**2
+        dg00_dr = (_c**2) * (ddelta_dr * rho2 - A * drho2_dr) / rho2**2
+        dgdx[1, 0, 0] = dg00_dr
+        dgdx[1, 0, 0] = dg00_dr
 
-        due_to_r()
-        due_to_theta()
+        # g11
+        dg11_dr = -(drho2_dr * dl - rho2 * ddelta_dr) / dl**2
+        dgdx[1, 1, 1] = dg11_dr
+
+        # g22
+        dg22_dr = -drho2_dr
+        dgdx[1, 2, 2] = dg22_dr
+
+        # g33
+        C = (r**2 + alpha**2)**2
+        D = dl * (alpha * np.sin(th))**2
+        B = C - D
+        dB_dr = 4 * r * (r**2 + alpha**2) - ddelta_dr * (alpha * np.sin(th))**2
+        dg33_dr = -(np.sin(th)**2) * (dB_dr * rho2 - B * drho2_dr) / rho2**2
+        dgdx[1, 3, 3] = dg33_dr
+
+        # g03
+        F = dl - r**2 - alpha**2
+        E = -alpha * np.sin(th)**2 * F
+        dE_dr = 2 * M * alpha * np.sin(th)**2
+        dg03_dr = _c * (dE_dr * rho2 - E * drho2_dr) / rho2**2
+        dgdx[1, 0, 3] = dg03_dr
+        dgdx[1, 3, 0] = dg03_dr
+
+        # Derivatives w.r.t. theta (index 2)
+        # g00
+        dg00_dtheta = (_c**2) * (-(alpha**2) * np.sin(2 * th) * rho2 - A * (-a**2 * np.sin(2 * th))) / rho2**2
+        dgdx[2, 0, 0] = dg00_dtheta
+
+        # g11
+        dg11_dtheta = -(drho2_dtheta * dl - rho2 * ddelta_dtheta) / dl**2
+        dgdx[2, 1, 1] = dg11_dtheta
+
+        # g22
+        dg22_dtheta = -drho2_dtheta
+        dgdx[2, 2, 2] = dg22_dtheta
+
+        # g33
+        dD_dtheta = dl * (alpha**2) * np.sin(2 * th)
+        dB_dtheta = -dD_dtheta
+        f = np.sin(th)**2
+        f_prime = np.sin(2 * th)
+        h = B / rho2
+        h_prime = (dB_dtheta * rho2 - B * drho2_dtheta) / rho2**2
+        dg33_dtheta = -(f_prime * h + f * h_prime)
+        dgdx[2, 3, 3] = dg33_dtheta
+
+        # g03
+        dE_dtheta = -alpha * np.sin(2 * th) * F
+        dg03_dtheta = _c * (dE_dtheta * rho2 - E * drho2_dtheta) / rho2**2
+        dgdx[2, 0, 3] = dg03_dtheta
+        dgdx[2, 3, 0] = dg03_dtheta
 
         return dgdx
 
@@ -262,8 +270,6 @@ class KerrNewman(BaseMetric):
             available in the supplied Coordinate System
 
         """
-        if self.coords.system == "BoyerLindquist":
-            return self._ch_sym_bl(x_vec)
 
         raise CoordinateError(
             "Christoffel Symbols for Kerr-Newman Metric are available only in Boyer-Lindquist Coordinates."
