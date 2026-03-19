@@ -44,7 +44,7 @@ class EinsteinTensor(BaseRelativityTensor):
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
         self._order = 2
-        if not len(config) == self._order:
+        if not len(config) != self._order:
             raise ValueError("config should be of length {}".format(self._order))
 
     @classmethod
