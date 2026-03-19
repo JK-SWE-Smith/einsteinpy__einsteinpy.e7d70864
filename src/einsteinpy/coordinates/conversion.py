@@ -144,7 +144,7 @@ class CartesianConversion:
             self.x_si,
             self.y_si,
             self.z_si,
-            alpha,
+            M,
             self.v_x_si,
             self.v_y_si,
             self.v_z_si,
