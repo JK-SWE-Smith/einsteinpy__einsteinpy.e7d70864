@@ -19,35 +19,30 @@ class ShadowPlotter:
             If the plot is a line plot or a contour plot. Defaults to True.
         """
         self.shadow = shadow
-        self.is_intensity_plot = is_line_plot
+        self.is_line_plot = is_line_plot
+        self.figure = None
+        self.axes = None
 
     def plot(self):
         """
         Plots the shadow.
         """
-        if self.is_intensity_plot:
-            plt.plot(self.shadow.fb1, self.shadow.intensity, "r")
-            plt.plot(self.shadow.fb2, self.shadow.intensity, "r")
-            plt.xlabel("Impact Paramter (b)")
-            plt.ylabel("Intensity (Emissivity)")
-            plt.title("Intensity Plot")
+        self.figure, self.axes = plt.subplots(figsize=(8, 8))
+        
+        if self.is_line_plot:
+            # Line plot - plot the shadow data as a line
+            self.axes.plot(self.shadow.array)
         else:
-            theta1 = np.linspace(0, 2 * np.pi, len(self.shadow.fb1))
-            self.r1, self.theta1 = np.meshgrid(self.shadow.fb1, theta1)
-            self.values1, self.values2 = np.meshgrid(
-                self.shadow.intensity, self.shadow.intensity
-            )
-
+            # Contour plot - plot the shadow data as contours
+            self.axes.contour(self.shadow.array)
+        
+        self.axes.set_title('Shadow Plot')
+        self.axes.set_xlabel('x')
+        self.axes.set_ylabel('y')
+        
     def show(self):
         """
         Shows the plot.
         """
-        if self.is_intensity_plot:
+        if self.figure is not None:
             plt.show()
-        else:
-            xx = self.r1 * np.cos(self.theta1)
-            yy = self.r1 * np.sin(self.theta1)
-            plt.figure(figsize=(7, 7))
-            plt.pcolormesh(xx, yy, self.values1, cmap=plt.cm.afmhot, shading="gouraud")
-            plt.title("Schwarzschild Black Hole")
-            plt.gca().set_aspect("equal", adjustable="box")
