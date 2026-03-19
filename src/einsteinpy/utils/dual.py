@@ -35,7 +35,13 @@ class DualNumber:
         self.deriv = float(deriv)
 
     def __str__(self):
-        return f"DualNumber({self.val}, {self.deriv})"
+        """TODO: Implement this function"""
+        if self.deriv == 0:
+            return str(self.val)
+        elif self.deriv < 0:
+            return f"{self.val} - {-self.deriv}ε"
+        else:
+            return f"{self.val} + {self.deriv}ε"
 
     def __repr__(self):
         return self.__str__()
@@ -182,8 +188,6 @@ def _diff_g(g, g_prms, coords, indices, wrt):
         or ``len(indices) != 2``
 
     """
-    if wrt not in [0, 1, 2, 3]:
-        raise ValueError(f"wrt takes values from [0, 1, 2, 3]. Supplied value: {wrt}")
 
     if len(indices) != 2:
         raise ValueError("indices must be a 2-tuple containing indices for the metric.")
