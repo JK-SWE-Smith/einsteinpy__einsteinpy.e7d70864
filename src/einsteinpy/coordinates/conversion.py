@@ -238,8 +238,8 @@ class SphericalConversion:
             self.th_si,
             self.p_si,
             self.v_r_si,
-            self.v_th_si,
             self.v_p_si,
+            self.v_th_si,
             self._velocities_provided,
         )
 
