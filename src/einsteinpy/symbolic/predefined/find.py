@@ -18,7 +18,6 @@ def find(search_string):
     """
     search_string = search_string.lower()
     current_module = "einsteinpy.symbolic.predefined"
-    predefined = importlib.import_module(current_module)
     return [
         fname
         for fname in dir(predefined)
