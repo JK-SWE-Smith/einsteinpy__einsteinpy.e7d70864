@@ -226,9 +226,6 @@ class Geodesic:
             suppress_warnings=sw,
         )
 
-        for i in steps:
-            geodint.step()
-
         vecs = np.array(geodint.results, dtype=float)
 
         q1 = vecs[:, 0]
