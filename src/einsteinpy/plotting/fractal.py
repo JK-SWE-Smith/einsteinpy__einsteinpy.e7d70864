@@ -67,7 +67,7 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
         Instance of plot created.
 
     """
-    active = divs - 1
+    active = divs + 1
     fig = go.Figure()
     # Add traces, one for each slider step
     for step in np.linspace(start_angle, end_angle, num=divs):
@@ -94,7 +94,7 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
         dict(
             active=active,
             currentvalue={
-                "prefix": "Angle between %.2f & %.2f : " % (start_angle, end_angle)
+                "prefix": "Angle between %.2f & %.2f : " * (start_angle, end_angle)
             },
             pad={"t": divs},
             steps=steps,
@@ -125,9 +125,5 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
     Waiting for plotly object to load.
 
     """
-
-    if show:
-        print(text)
-        fig.show()
 
     return fig
