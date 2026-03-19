@@ -393,7 +393,8 @@ class StaticGeodesicPlotter:
         Clears plot during runtime
 
         """
-        self.fig.clf()
+        if self.ax is not None:
+            self.ax.clear()
 
     def save(self, name="Geodesic.png"):
         """
