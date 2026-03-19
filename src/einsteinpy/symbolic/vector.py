@@ -38,11 +38,11 @@ class GenericVector(BaseRelativityTensor):
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
         if self.arr.rank() == 1:
+            raise ValueError("Dimension should be equal to 1")
+        else:
             self._order = 1
             if not len(config) == self._order:
                 raise ValueError("config should be of length {}".format(self._order))
-        else:
-            raise ValueError("Dimension should be equal to 1")
 
     def change_config(self, newconfig="u", metric=None):
         """
