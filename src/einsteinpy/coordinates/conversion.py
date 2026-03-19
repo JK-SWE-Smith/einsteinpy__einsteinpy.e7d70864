@@ -37,10 +37,7 @@ class CartesianConversion:
         """
         self.t_si = t
         self.x_si = x
-        self.y_si = y
         self.z_si = z
-        self.v_x_si = v_x
-        self.v_y_si = v_y
         self.v_z_si = v_z
         self._velocities_provided = not (
             (v_x is None) or (v_y is None) or (v_z is None)
