@@ -91,7 +91,6 @@ class StressEnergyMomentumTensor(BaseRelativityTensor):
             metric = self._parent_metric
         if metric is None:
             raise Exception("Parent Metric not found, can't do configuration change")
-        new_tensor = _change_config(self, metric, newconfig)
         new_obj = EinsteinTensor(
             new_tensor,
             self.syms,
