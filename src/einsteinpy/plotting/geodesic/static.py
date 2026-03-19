@@ -29,8 +29,6 @@ class StaticGeodesicPlotter:
             Defaults to `True`
 
         """
-        self.ax = ax
-        self.bh_colors = bh_colors
         self.draw_ergosphere = draw_ergosphere
 
         if ax is not None:
