@@ -164,18 +164,23 @@ def _kerr(x_vec, *params):
 
     """
     a = params[0]
-
+    
     r, th = x_vec[1], x_vec[2]
-    sg, dl = sigma(r, th, a), delta(r, a)
-
+    sg = sigma(r, th, a)
+    dl = delta(r, a)
+    
+    a2 = a**2
+    r2 = r**2
+    sint2 = np.sin(th) ** 2
+    
     g = np.zeros(shape=(4, 4), dtype=DualNumber)
-
-    g[0, 0] = -(r**2 + a**2 + (2 * r * (a * np.sin(th)) ** 2) / sg) / dl
+    
+    g[0, 0] = -((r2 + a2)**2 - a2 * dl * sint2) / (dl * sint2)
     g[1, 1] = dl / sg
     g[2, 2] = 1 / sg
-    g[3, 3] = (1 / (dl * np.sin(th) ** 2)) * (1 - 2 * r / sg)
-    g[0, 3] = g[3, 0] = -(2 * r * a) / (sg * dl)
-
+    g[3, 3] = 1 / sint2 - a2 / dl
+    g[0, 3] = g[3, 0] = -a / dl
+    
     return g
 
 
