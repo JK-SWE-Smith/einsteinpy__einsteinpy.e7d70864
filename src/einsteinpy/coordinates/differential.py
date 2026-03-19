@@ -481,7 +481,7 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
         self.v_r = v_r
         self.v_th = v_th
         self.v_p = v_p
-        self.system = "BoyerLindquist"
+        self.system = "Boyer-Lindquist"
 
     def __str__(self):
         return f"Boyer-Lindquist Coordinates: \n\
