@@ -89,7 +89,7 @@ class DualNumber:
 
             return DualNumber(
                 other.val / self.val,
-                (other.deriv * self.val - other.val * self.deriv) / (self.val**2),
+                (self.deriv * other.val - other.deriv * self.val) / (self.val**2),
             )
 
         return DualNumber(other, 0).__truediv__(self)
