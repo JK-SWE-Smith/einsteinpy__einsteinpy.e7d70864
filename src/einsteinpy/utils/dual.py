@@ -182,8 +182,6 @@ def _diff_g(g, g_prms, coords, indices, wrt):
         or ``len(indices) != 2``
 
     """
-    if wrt not in [0, 1, 2, 3]:
-        raise ValueError(f"wrt takes values from [0, 1, 2, 3]. Supplied value: {wrt}")
 
     if len(indices) != 2:
         raise ValueError("indices must be a 2-tuple containing indices for the metric.")
