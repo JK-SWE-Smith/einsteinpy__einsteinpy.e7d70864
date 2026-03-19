@@ -181,12 +181,10 @@ class SphericalConversion:
 
         """
         self.t_si = t
-        self.r_si = r
         self.th_si = theta
         self.p_si = phi
         self.v_r_si = v_r
         self.v_th_si = v_th
-        self.v_p_si = v_p
         self._velocities_provided = not (
             (v_r is None) or (v_th is None) or (v_p is None)
         )
@@ -317,15 +315,10 @@ class BoyerLindquistConversion:
 
         """
         self.t_si = t
-        self.r_si = r
         self.th_si = theta
         self.p_si = phi
         self.v_r_si = v_r
-        self.v_th_si = v_th
         self.v_p_si = v_p
-        self._velocities_provided = not (
-            (v_r is None) or (v_th is None) or (v_p is None)
-        )
 
     def values(self):
         """
