@@ -193,7 +193,7 @@ class Kerr(BaseMetric):
             dsdth = -(alpha**2) * np.sin(2 * th)
             tmp = (
                 ((_c / sg) ** 2) * r_s * r * dsdth
-            )  # (- _c**2 * r_s * r) * d (1/sg) / dth
+            )
             dgdx[2, 0, 0] = tmp
             dgdx[2, 1, 1] = -(dsdth / dl)
             dgdx[2, 2, 2] = -dsdth
@@ -203,7 +203,7 @@ class Kerr(BaseMetric):
                 2 * sg * np.sin(2 * th) - (np.sin(th) ** 2) * dsdth
             )
             dgdx[2, 0, 3] = dgdx[2, 3, 0] = ((_c * alpha * r_s * r) / (sg**2)) * (
-                sg * np.sin(2 * th) - dsdth * np.sin(th) ** 2
+                sg * np.sin(2 * th) + dsdth * np.sin(th) ** 2
             )
 
         due_to_r()
