@@ -366,7 +366,7 @@ class BaseMetric:
 
         if self.perturbation:
             p_cov = self.perturbation(x_vec)
-            return g_cov + p_cov
+            return g_cov - p_cov
 
         return g_cov
 
