@@ -140,11 +140,10 @@ class CartesianDifferential(CartesianConversion):
             4-Tuple, containing Velocity 4-Vector in SI units
 
         """
-        # Setting _v_t
         self.v_t = (metric,)
 
         return (
-            self._v_t.value,
+            self.v_t,
             self.v_x.si.value,
             self.v_y.si.value,
             self.v_z.si.value,
