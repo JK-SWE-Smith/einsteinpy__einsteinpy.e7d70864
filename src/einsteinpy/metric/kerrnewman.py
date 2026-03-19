@@ -483,30 +483,46 @@ class KerrNewman(BaseMetric):
         M, a, Q = self.M.value, self.a.value, self.Q.value
 
         alpha = super().alpha(M, a)
+        # Geometrized Charge
         r_Q = np.sqrt((Q**2 * _G * _Cc) / _c**4)
         rho2 = super().rho(r, th, M, a) ** 2
-        # Partial derivatives of rho2
-        drho2_dr = 2 * r
-        drho2_dtheta = -(alpha**2 * np.sin(2 * th))
 
-        F = np.zeros((4, 4), dtype=float)
+        # Compute partial derivatives of the potential
+        # A_t = r * r_Q / rho2
+        # A_phi = -r * alpha * r_Q * sin^2(th) / rho2
+    
+        # drho2dr = 2 * r
+        # drho2dth = -alpha^2 * np.sin(2 * th)
+    
+        # dA_t_dr = r_Q * (rho2 - 2 * r**2) / rho2**2
+        # dA_t_dth = r * r_Q * alpha**2 * np.sin(2 * th) / rho2**2
+    
+        # dA_phi_dr = -alpha * r_Q * np.sin(th)**2 * (rho2 - 2 * r**2) / rho2**2
+        # dA_phi_dth = -r * alpha * r_Q * np.sin(2 * th) * (r**2 + alpha**2) / rho2**2
 
-        F[0, 1] = -(r_Q * (rho2 - drho2_dr * r)) / (rho2**2)
-        F[1, 0] = -F[0, 1]
-        F[0, 2] = (r * r_Q * drho2_dtheta) / (rho2**2)
-        F[2, 0] = -F[0, 2]
-        F[1, 3] = (
-            (1 / rho2**2) * (alpha * r_Q * np.sin(th) ** 2) * (rho2 - 2 * r**2)
-        )
-        F[3, 1] = -F[1, 3]
-        F[2, 3] = (
-            (1 / rho2**2)
-            * (alpha * r_Q * r * np.sin(2 * th))
-            * (rho2 + (alpha * np.sin(th)) ** 2)
-        )
-        F[3, 2] = -F[2, 3]
+        F_cov = np.zeros((4, 4), dtype=float)
 
-        return F
+        # F_tr = dA_t_dr
+        F_cov[0, 1] = r_Q * (rho2 - 2 * r**2) / rho2**2
+        F_cov[1, 0] = -F_cov[0, 1]
+
+        # F_ttheta = dA_t_dth
+        F_cov[0, 2] = r * r_Q * alpha**2 * np.sin(2 * th) / rho2**2
+        F_cov[2, 0] = -F_cov[0, 2]
+
+        # F_tphi = 0 (A_phi has no explicit time dependence)
+        F_cov[0, 3] = 0.0
+        F_cov[3, 0] = 0.0
+
+        # F_rphi = -dA_phi_dr
+        F_cov[1, 3] = -(-alpha * r_Q * np.sin(th)**2 * (rho2 - 2 * r**2) / rho2**2)
+        F_cov[3, 1] = -F_cov[1, 3]
+
+        # F_thetaphi = -dA_phi_dth
+        F_cov[2, 3] = -(-r * alpha * r_Q * np.sin(2 * th) * (r**2 + alpha**2) / rho2**2)
+        F_cov[3, 2] = -F_cov[2, 3]
+
+        return F_cov
 
     def em_tensor_contravariant(self, x_vec):
         """
