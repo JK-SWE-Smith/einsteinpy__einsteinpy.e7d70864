@@ -370,13 +370,6 @@ class BaseRelativityTensor(Tensor):
                 "arguments variables and functions should be a list, tuple or set"
             )
 
-    @property
-    def parent_metric(self):
-        """
-        Returns the Metric from which Tensor was derived/associated, if available.
-        """
-        return self._parent_metric
-
     def symbols(self):
         """
         Returns the symbols used for defining the time & spacial axis
