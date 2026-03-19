@@ -339,8 +339,6 @@ class KerrNewman(BaseMetric):
             the supplied Coordinate System
 
         """
-        if self.coords.system == "BoyerLindquist":
-            return self._f_vec_bl(lambda_, vec)
 
         raise CoordinateError(
             "'f_vec' for Kerr-Newman Metric is available only in Boyer-Lindquist Coordinates."
