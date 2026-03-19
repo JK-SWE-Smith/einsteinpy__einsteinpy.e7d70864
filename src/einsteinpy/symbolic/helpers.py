@@ -36,14 +36,6 @@ def simplify_sympy_array(arr):
         Simplified sympy array or expression.
 
     """
-    try:
-        flattened_list = _flatten_list(arr.tolist())
-        simplified_flattened_list = [sympy.simplify(e) for e in flattened_list]
-        return sympy.Array(simplified_flattened_list, arr.shape)
-    except AttributeError:
-        return sympy.simplify(arr)
-    except IndexError:
-        return sympy.Array(sympy.simplify(sum(arr)))
 
 
 def sympy_to_np_array(arr):
