@@ -37,20 +37,44 @@ def _P(g, g_prms, q, p, time_like=True):
         4-Momentum
 
     """
-    guu = g(q, *g_prms)
-    P = np.array([0.0, *p])
-
-    A = guu[0, 0]
-    B = 2 * guu[0, 3] * P[3]
-    C = (
-        guu[1, 1] * P[1] * P[1]
-        + guu[2, 2] * P[2] * P[2]
-        + guu[3, 3] * P[3] * P[3]
-        + int(time_like)
-    )
-
-    P[0] = (-B + np.sqrt(B**2 - 4 * A * C)) / (2 * A)
-
+    # Compute contravariant metric at position q
+    g_contravariant = g(q, *g_prms)
+    
+    # Invert to get covariant metric
+    g_covariant = np.linalg.inv(g_contravariant)
+    
+    # Extract components
+    g00 = g_covariant[0, 0]
+    g0i = g_covariant[0, 1:]
+    gij = g_covariant[1:, 1:]
+    
+    # p is the 3-momentum (spatial components)
+    p_vec = np.array(p)
+    
+    # Normalization: -1 for timelike (unit mass), 0 for null
+    epsilon = -1 if time_like else 0
+    
+    # Coefficients for quadratic equation: A*(P^0)^2 + B*P^0 + C = epsilon
+    # From: g00*(P^0)^2 + 2*g0i*P^0*p^i + gij*p^i*p^j = epsilon
+    A = g00
+    B = 2.0 * np.dot(g0i, p_vec)
+    C = np.dot(p_vec, np.dot(gij, p_vec))
+    
+    # Solve quadratic equation for P^0
+    if abs(A) > 1e-10:  # Standard quadratic formula
+        discriminant = B**2 - 4 * A * (C - epsilon)
+        if discriminant >= 0:
+            P0 = (-B + np.sqrt(discriminant)) / (2 * A)
+        else:
+            P0 = -B / (2 * A)  # Fallback if discriminant is negative due to numerical errors
+    else:  # Linear case (A ≈ 0)
+        P0 = (epsilon - C) / B if abs(B) > 1e-10 else 0
+    
+    # Construct 4-momentum
+    P = np.zeros(4)
+    P[0] = P0
+    P[1:] = p_vec
+    
     return P
 
 
@@ -164,18 +188,23 @@ def _kerr(x_vec, *params):
 
     """
     a = params[0]
-
+    
     r, th = x_vec[1], x_vec[2]
-    sg, dl = sigma(r, th, a), delta(r, a)
-
+    sg = sigma(r, th, a)
+    dl = delta(r, a)
+    
+    a2 = a**2
+    r2 = r**2
+    sint2 = np.sin(th) ** 2
+    
     g = np.zeros(shape=(4, 4), dtype=DualNumber)
-
-    g[0, 0] = -(r**2 + a**2 + (2 * r * (a * np.sin(th)) ** 2) / sg) / dl
+    
+    g[0, 0] = -((r2 + a2)**2 - a2 * dl * sint2) / (dl * sint2)
     g[1, 1] = dl / sg
     g[2, 2] = 1 / sg
-    g[3, 3] = (1 / (dl * np.sin(th) ** 2)) * (1 - 2 * r / sg)
-    g[0, 3] = g[3, 0] = -(2 * r * a) / (sg * dl)
-
+    g[3, 3] = 1 / sint2 - a2 / dl
+    g[0, 3] = g[3, 0] = -a / dl
+    
     return g
 
 
