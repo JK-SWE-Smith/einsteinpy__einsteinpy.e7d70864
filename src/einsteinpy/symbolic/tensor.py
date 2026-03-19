@@ -334,10 +334,6 @@ class BaseRelativityTensor(Tensor):
 
         if len(self.arr.shape) != 0 and self.arr.shape[0] != len(syms):
             raise ValueError("invalid shape of argument arr for syms: {}".format(syms))
-
-        # Cannot implement the check that parent metric belongs to the class MetricTensor
-        # Due to the issue of cyclic imports, would find a workaround
-        self._parent_metric = parent_metric
         if isinstance(syms, (list, tuple)):
             self.syms = syms
             self.dims = len(self.syms)
@@ -356,12 +352,7 @@ class BaseRelativityTensor(Tensor):
             else:
                 self.variables = list(variables)
             if not functions:
-                self.functions = [
-                    f
-                    for f in self.arr.atoms(AppliedUndef).union(
-                        self.arr.atoms(UndefinedFunction)
-                    )
-                ]
+                pass
             else:
                 self.functions = list(functions)
 
