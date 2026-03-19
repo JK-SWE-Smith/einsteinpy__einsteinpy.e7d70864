@@ -36,54 +36,12 @@ class KerrNewman(BaseMetric):
             Defaults to ``0 C / kg``
 
         """
-        super().__init__(
-            coords=coords,
-            M=M,
-            a=a,
-            Q=Q,
-            name="Kerr-Newman Metric",
-            metric_cov=self.metric_covariant,
-            christoffels=self._christoffels,
-            f_vec=self._f_vec,
-        )
+        super().__init__(coords)
+        self.M = M
+        self.a = a
+        self.Q = Q
         self.q = q
-        # Precomputed list of tuples, containing indices \
-        # of non-zero Christoffel Symbols for Kerr-Newman Metric \
-        # in Boyer-Lindquist Coordinates
-        self._nonzero_christoffels_list_bl = [
-            (0, 0, 1),
-            (0, 0, 2),
-            (0, 1, 3),
-            (0, 2, 3),
-            (0, 1, 0),
-            (0, 2, 0),
-            (0, 3, 1),
-            (0, 3, 2),
-            (1, 0, 0),
-            (1, 1, 1),
-            (1, 2, 2),
-            (1, 3, 3),
-            (2, 0, 0),
-            (2, 1, 1),
-            (2, 2, 2),
-            (2, 3, 3),
-            (1, 0, 3),
-            (1, 1, 2),
-            (2, 0, 3),
-            (2, 1, 2),
-            (1, 2, 1),
-            (1, 3, 0),
-            (2, 2, 1),
-            (2, 3, 0),
-            (3, 0, 1),
-            (3, 0, 2),
-            (3, 1, 0),
-            (3, 1, 3),
-            (3, 2, 0),
-            (3, 2, 3),
-            (3, 3, 1),
-            (3, 3, 2),
-        ]
+        self.sch_rad = (2 * _G * M.value) / (_c ** 2)
 
     def metric_covariant(self, x_vec):
         """
@@ -428,17 +386,16 @@ class KerrNewman(BaseMetric):
         """
         _, r, th, _ = x_vec
         M, a, Q = self.M.value, self.a.value, self.Q.value
-
+    
         alpha = super().alpha(M, a)
-        # Geometrized Charge
         r_Q = np.sqrt((Q**2 * _G * _Cc) / _c**4)
         rho2 = super().rho(r, th, M, a) ** 2
-
-        A = np.zeros((4,), dtype=float)
-        A[0] = r * r_Q / rho2
-        A[3] = -r * alpha * r_Q * np.sin(th) ** 2 / rho2
-
-        return A
+    
+        A_cov = np.zeros(4, dtype=float)
+        A_cov[0] = r_Q * r / rho2
+        A_cov[3] = alpha * r_Q * r * (np.sin(th) ** 2) / rho2
+    
+        return A_cov
 
     def em_potential_contravariant(self, x_vec):
         """
