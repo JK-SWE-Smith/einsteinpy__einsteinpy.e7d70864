@@ -150,109 +150,82 @@ class Geodesic:
         return self._trajectory
 
     def calculate_trajectory(self, **kwargs):
-        """
-        Calculate trajectory in spacetime
+            """
+            Calculate trajectory in spacetime
 
-        Parameters
-        ----------
-        kwargs : dict
-            Keyword parameters for the Geodesic Integrator
-            See 'Other Parameters' below.
+            Parameters
+            ----------
+            kwargs : dict
+                Keyword parameters for the Geodesic Integrator
+                See 'Other Parameters' below.
 
-        Returns
-        -------
-        ~numpy.ndarray
-            N-element numpy array, containing step count
-        ~numpy.ndarray
-            Shape-(N, 8) numpy array, containing
-            (4-Position, 4-Momentum) for each step
+            Returns
+            -------
+            ~numpy.ndarray
+                N-element numpy array, containing step count
+            ~numpy.ndarray
+                Shape-(N, 8) numpy array, containing
+                (4-Position, 4-Momentum) for each step
 
-        Other Parameters
-        ----------------
-        steps : int
-            Number of integration steps
-            Defaults to ``50``
-        delta : float
-            Initial integration step-size
-            Defaults to ``0.5``
-        rtol : float
-            Relative Tolerance
-            Defaults to ``1e-2``
-        atol : float
-            Absolute Tolerance
-            Defaults to ``1e-2``
-        order : int
-            Integration Order
-            Defaults to ``2``
-        omega : float
-            Coupling between Hamiltonian Flows
-            Smaller values imply smaller integration error, but too
-            small values can make the equation of motion non-integrable.
-            For non-capture trajectories, ``omega = 1.0`` is recommended.
-            For trajectories, that either lead to a capture or a grazing
-            geodesic, a decreased value of ``0.01`` or less is recommended.
-            Defaults to ``1.0``
-        suppress_warnings : bool
-            Whether to suppress warnings during simulation
-            Warnings are shown for every step, where numerical errors
-            exceed specified tolerance (controlled by ``rtol`` and ``atol``)
-            Defaults to ``False``
+            Other Parameters
+            ----------------
+            steps : int
+                Number of integration steps
+                Defaults to ``50``
+            delta : float
+                Initial integration step-size
+                Defaults to ``0.5``
+            rtol : float
+                Relative Tolerance
+                Defaults to ``1e-2``
+            atol : float
+                Absolute Tolerance
+                Defaults to ``1e-2``
+            order : int
+                Integration Order
+                Defaults to ``2``
+            omega : float
+                Coupling between Hamiltonian Flows
+                Smaller values imply smaller integration error, but too
+                small values can make the equation of motion non-integrable.
+                For non-capture trajectories, ``omega = 1.0`` is recommended.
+                For trajectories, that either lead to a capture or a grazing
+                geodesic, a decreased value of ``0.01`` or less is recommended.
+                Defaults to ``1.0``
+            suppress_warnings : bool
+                Whether to suppress warnings during simulation
+                Warnings are shown for every step, where numerical errors
+                exceed specified tolerance (controlled by ``rtol`` and ``atol``)
+                Defaults to ``False``
 
-        """
-        g, g_prms = self.metric, self.metric_params
-        q0, p0 = self.position, self.momentum
-        tl = self.time_like
-        N = kwargs.get("steps", 50)
-        dl = kwargs.get("delta", 0.5)
-        rtol = kwargs.get("rtol", 1e-2)
-        atol = kwargs.get("atol", 1e-2)
-        order = kwargs.get("order", 2)
-        omega = kwargs.get("omega", 1.0)
-        sw = kwargs.get("suppress_warnings", False)
-        steps = np.arange(N)
+            """
+            # Set default values for integrator parameters
+            steps = kwargs.get("steps", 50)
+            delta = kwargs.get("delta", 0.5)
+            rtol = kwargs.get("rtol", 1e-2)
+            atol = kwargs.get("atol", 1e-2)
+            order = kwargs.get("order", 2)
+            omega = kwargs.get("omega", 1.0)
+            suppress_warnings = kwargs.get("suppress_warnings", False)
 
-        geodint = GeodesicIntegrator(
-            metric=g,
-            metric_params=g_prms,
-            q0=q0,
-            p0=p0,
-            time_like=tl,
-            steps=N,
-            delta=dl,
-            rtol=rtol,
-            atol=atol,
-            order=order,
-            omega=omega,
-            suppress_warnings=sw,
-        )
+            # Create the integrator instance
+            integrator = GeodesicIntegrator(
+                self.metric,
+                self.metric_params,
+                self.position,
+                self.momentum,
+                self.time_like,
+                steps=steps,
+                delta=delta,
+                rtol=rtol,
+                atol=atol,
+                order=order,
+                omega=omega,
+                suppress_warnings=suppress_warnings,
+            )
 
-        for i in steps:
-            geodint.step()
-
-        vecs = np.array(geodint.results, dtype=float)
-
-        q1 = vecs[:, 0]
-        p1 = vecs[:, 1]
-        results = np.hstack((q1, p1))
-        # Ignoring
-        # q2 = vecs[:, 2]
-        # p2 = vecs[:, 3]
-
-        if self.coords == "Cartesian":
-            # Converting to Cartesian from Spherical Polar Coordinates
-            # Note that momenta cannot be converted this way,
-            # due to ambiguities in the signs of v_r and v_th (velocities)
-            t, r, th, ph = q1.T
-            pt, pr, pth, pph = p1.T
-            x = r * np.sin(th) * np.cos(ph)
-            y = r * np.sin(th) * np.sin(ph)
-            z = r * np.cos(th)
-
-            cart_results = np.vstack((t, x, y, z, pt, pr, pth, pph)).T
-
-            return steps, cart_results
-
-        return steps, results
+            # Integrate and return the trajectory
+            return integrator.integrate()
 
 
 class Nulllike(Geodesic):
