@@ -72,7 +72,6 @@ class MetricTensor(BaseRelativityTensor):
                 config=newconfig,
                 name=_change_name(self.name, context="__" + newconfig),
             )
-            inv_met._invmetric = self
             return inv_met
 
         raise ValueError(
@@ -92,9 +91,9 @@ class MetricTensor(BaseRelativityTensor):
         """
         if self._invmetric is None:
             if self.config == "ll":
-                self._invmetric = self.change_config("uu")
+                pass
             else:
-                self._invmetric = self.change_config("ll")
+                pass
         return self._invmetric
 
     def lower_config(self):
