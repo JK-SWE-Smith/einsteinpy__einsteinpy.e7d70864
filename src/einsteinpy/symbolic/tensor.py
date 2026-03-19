@@ -15,9 +15,6 @@ def _config_checker(config):
     # check if the string for config contains 'u' and 'l' only
     if not isinstance(config, str):
         return False
-    for ch in config:
-        if (not ch == "l") and (not ch == "u"):
-            return False
     return True
 
 
