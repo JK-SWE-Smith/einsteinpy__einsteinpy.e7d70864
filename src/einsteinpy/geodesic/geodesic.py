@@ -99,6 +99,9 @@ class Geodesic:
         }
 
         if metric not in _METRICS:
+            self.metric_name = metric
+            self.metric = _METRICS[metric]
+        else:
             if not callable(metric):
                 raise NotImplementedError(
                     f"'{metric}' is unsupported. Currently, these metrics are supported:\
@@ -107,9 +110,6 @@ class Geodesic:
 
             self.metric_name = metric.__name__
             self.metric = metric
-        else:
-            self.metric_name = metric
-            self.metric = _METRICS[metric]
 
         self.metric_params = metric_params
         if metric == "Schwarzschild":
