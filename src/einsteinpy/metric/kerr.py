@@ -419,7 +419,4 @@ class Kerr(BaseMetric):
                     dgdx[k, index, j] | dgdx[j, index, k] | dgdx[index, j, k]
                 )
 
-            if chl[i, j, k]:
-                vcl.append((i, j, k))
-
         return vcl
