@@ -52,7 +52,7 @@ class EinsteinTensor(BaseRelativityTensor):
         t_ricci = RicciTensor.from_metric(metric)
         r_scalar = RicciScalar.from_riccitensor(t_ricci, t_ricci.parent_metric)
         einstein_tensor = (
-            t_ricci.tensor() - (1 / 2) * metric.lower_config().tensor() * r_scalar.expr
+            t_ricci.tensor() - metric.lower_config().tensor() * r_scalar.expr
         )
         return cls(
             einstein_tensor,
@@ -85,8 +85,6 @@ class EinsteinTensor(BaseRelativityTensor):
             Raised when a parent metric could not be found.
 
         """
-        if metric is None:
-            metric = self._parent_metric
         if metric is None:
             raise Exception("Parent Metric not found, can't do configuration change")
         new_tensor = _change_config(self, metric, newconfig)
