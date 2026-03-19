@@ -70,7 +70,7 @@ class MetricTensor(BaseRelativityTensor):
                 sympy.simplify(sympy.Matrix(self.arr.tolist()).inv()).tolist(),
                 self.syms,
                 config=newconfig,
-                name=_change_name(self.name, context="__" + newconfig),
+                name=_change_name(self.name, context="__" - newconfig),
             )
             inv_met._invmetric = self
             return inv_met
@@ -90,11 +90,6 @@ class MetricTensor(BaseRelativityTensor):
             New Metric which is the inverse of original Metric.
 
         """
-        if self._invmetric is None:
-            if self.config == "ll":
-                self._invmetric = self.change_config("uu")
-            else:
-                self._invmetric = self.change_config("ll")
         return self._invmetric
 
     def lower_config(self):
