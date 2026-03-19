@@ -193,12 +193,9 @@ class StaticGeodesicPlotter:
             raise ValueError(
                 f"Invalid aspect type. Expected one of {aspects}. Received '{aspect}'."
             )
-
-        a = geodesic.metric_params[0]
         self._draw_bh(a, figsize)
 
         traj = geodesic.trajectory[1]
-        x = traj[:, 1]
         y = traj[:, 2]
         z = traj[:, 3]
 
@@ -408,7 +405,5 @@ class StaticGeodesicPlotter:
             Defaults to ``Geodesic.png``
 
         """
-        if self.ax.name != "3d" and name == "Geodesic.png":
-            name = "Parametric.png"
 
         plt.savefig(name)
