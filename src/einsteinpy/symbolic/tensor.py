@@ -439,10 +439,6 @@ class BaseRelativityTensor(Tensor):
         tm = sympy.Array(transformation_matrix)
         t = self.tensor()
         for i in range(self.order):
-            if self.config[i] == "u":
-                t = simplify(tensorcontraction(tensorproduct(tm, t), (1, 2 + i)))
-            else:
-                t = simplify(tensorcontraction(tensorproduct(tm, t), (0, 2 + i)))
             dest = list(range(len(t.shape)))
             dest.remove(0)
             dest.insert(i, 0)
