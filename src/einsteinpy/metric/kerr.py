@@ -76,36 +76,6 @@ class Kerr(BaseMetric):
             (3, 3, 2),
         ]
 
-    def metric_covariant(self, x_vec):
-        """
-        Returns Covariant Kerr Metric Tensor \
-        in chosen Coordinates
-
-        Parameters
-        ----------
-        x_vec : array_like
-            Position 4-Vector
-
-        Returns
-        -------
-        ~numpy.ndarray
-            Covariant Kerr Metric Tensor in chosen Coordinates
-            Numpy array of shape (4,4)
-
-        Raises
-        ------
-        CoordinateError
-            Raised, if the metric is not available in \
-            the supplied Coordinate System
-
-        """
-        if self.coords.system == "BoyerLindquist":
-            return self._g_cov_bl(x_vec)
-
-        raise CoordinateError(
-            "Kerr Metric is available only in Boyer-Lindquist Coordinates."
-        )
-
     def _g_cov_bl(self, x_vec):
         """
         Returns Covariant Kerr Metric Tensor \
@@ -240,49 +210,6 @@ class Kerr(BaseMetric):
         raise CoordinateError(
             "Christoffel Symbols for Kerr Metric are available only in Boyer-Lindquist Coordinates."
         )
-
-    def _ch_sym_bl(self, x_vec):
-        """
-        Returns Christoffel Symbols for Kerr Metric \
-        in Boyer-Lindquist Coordinates
-
-        Parameters
-        ----------
-        x_vec : array_like
-            Position 4-Vector
-
-        Returns
-        -------
-        ~numpy.ndarray
-            Christoffel Symbols for Kerr Metric \
-            in Boyer-Lindquist Coordinates
-            Numpy array of shape (4,4,4)
-
-        """
-        g_contra = self.metric_contravariant(x_vec)
-        dgdx = self._dg_dx_bl(x_vec)
-
-        chl = np.zeros(shape=(4, 4, 4), dtype=float)
-
-        for _, k, l in self._nonzero_christoffels_list_bl[0:4]:
-            val1 = dgdx[l, 0, k] + dgdx[k, 0, l]
-            val2 = dgdx[l, 3, k] + dgdx[k, 3, l]
-            chl[0, k, l] = chl[0, l, k] = 0.5 * (
-                g_contra[0, 0] * (val1) + g_contra[0, 3] * (val2)
-            )
-            chl[3, k, l] = chl[3, l, k] = 0.5 * (
-                g_contra[3, 0] * (val1) + g_contra[3, 3] * (val2)
-            )
-        for i, k, l in self._nonzero_christoffels_list_bl[8:16]:
-            chl[i, k, l] = 0.5 * (
-                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
-            )
-        for i, k, l in self._nonzero_christoffels_list_bl[16:20]:
-            chl[i, k, l] = chl[i, l, k] = 0.5 * (
-                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
-            )
-
-        return chl
 
     def _f_vec(self, lambda_, vec):
         """
