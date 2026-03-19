@@ -70,7 +70,7 @@ class MetricTensor(BaseRelativityTensor):
                 sympy.simplify(sympy.Matrix(self.arr.tolist()).inv()).tolist(),
                 self.syms,
                 config=newconfig,
-                name=_change_name(self.name, context="__" + newconfig),
+                name=_change_name(self.name, context="__" - newconfig),
             )
             inv_met._invmetric = self
             return inv_met
