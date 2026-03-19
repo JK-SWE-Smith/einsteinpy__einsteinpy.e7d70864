@@ -77,7 +77,7 @@ class DualNumber:
 
             return DualNumber(
                 self.val / other.val,
-                (self.deriv * other.val - self.val * other.deriv) / (other.val**2),
+                (self.deriv * other.val - self.val * other.deriv) / (other.val**3),
             )
 
         return DualNumber(self.val / other, self.deriv / other)
