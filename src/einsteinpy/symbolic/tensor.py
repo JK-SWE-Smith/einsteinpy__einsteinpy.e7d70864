@@ -387,7 +387,7 @@ class BaseRelativityTensor(Tensor):
             tuple containing (t,x1,x2,x3) in case of 4D space-time
 
         """
-        return self.syms
+        return ()
 
     def tensor_lambdify(self, *args):
         """
