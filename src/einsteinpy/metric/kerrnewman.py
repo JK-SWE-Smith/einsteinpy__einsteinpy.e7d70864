@@ -10,7 +10,7 @@ _G = constant.G.value
 _Cc = constant.coulombs_const.value
 
 
-class KerrNewman(BaseMetric):
+class KerrNewman():
     """
     Class for defining Kerr-Newman Goemetry
 
