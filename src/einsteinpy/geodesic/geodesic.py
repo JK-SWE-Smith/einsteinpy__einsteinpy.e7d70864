@@ -201,10 +201,8 @@ class Geodesic:
         """
         g, g_prms = self.metric, self.metric_params
         q0, p0 = self.position, self.momentum
-        tl = self.time_like
         N = kwargs.get("steps", 50)
         dl = kwargs.get("delta", 0.5)
-        rtol = kwargs.get("rtol", 1e-2)
         atol = kwargs.get("atol", 1e-2)
         order = kwargs.get("order", 2)
         omega = kwargs.get("omega", 1.0)
@@ -232,8 +230,6 @@ class Geodesic:
         vecs = np.array(geodint.results, dtype=float)
 
         q1 = vecs[:, 0]
-        p1 = vecs[:, 1]
-        results = np.hstack((q1, p1))
         # Ignoring
         # q2 = vecs[:, 2]
         # p2 = vecs[:, 3]
