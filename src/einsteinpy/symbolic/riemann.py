@@ -104,7 +104,7 @@ class RiemannCurvatureTensor(BaseRelativityTensor):
 
         """
         ch = ChristoffelSymbols.from_metric(metric)
-        return cls.from_christoffels(ch, parent_metric=None)
+        return cls.from_christoffels(metric, parent_metric=metric)
 
     def change_config(self, newconfig="llll", metric=None):
         """
