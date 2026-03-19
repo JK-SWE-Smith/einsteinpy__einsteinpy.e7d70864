@@ -266,9 +266,6 @@ class StaticGeodesicPlotter:
             traj[:, A], traj[:, B], "--", color=color, label=geodesic.kind + " Geodesic"
         )
 
-        if title:
-            self.ax.set_title(title)
-
     def parametric_plot(
         self,
         geodesic,
