@@ -105,13 +105,8 @@ class BaseMetric:
         self.sch_rad = self.schwarzschild_radius(M)
 
     def __str__(self):
-        return f"(\n\
-            Name: ({self.name}),\n\
-            Coordinates: ({self.coords}),\n\
-            Mass: ({self.M}),\n\
-            Spin parameter: ({self.a}),\n\
-            Charge: ({self.Q}),\n\
-            Schwarzschild Radius: ({self.sch_rad})\n)"
+        """TODO: Implement this function"""
+        return f"{self.name} (M={self.M}, a={self.a}, Q={self.Q})"
 
     def __repr__(self):
         return f"(\n\
