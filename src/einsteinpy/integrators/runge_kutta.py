@@ -82,10 +82,9 @@ class RK45(integrate.RK45):
             Absolute tolerance, defaults to rtol/0.8e3
 
         """
-        vectorized = not isinstance(y0, float)
         self._t_bound = t_bound
         if rtol is None:
-            rtol = 0.2 * stepsize
+            pass
         if atol is None:
             atol = rtol / 0.8e3
         super(RK45, self).__init__(
@@ -104,11 +103,4 @@ class RK45(integrate.RK45):
         """
         Updates the value of self.t and self.y
         """
-
-        try:
-            super(RK45, self).step()
-        except RuntimeError:
-            warnings.warn(
-                "Attempt to step on a failed or finished solver. (Invalid Value or out of bounds of t_bound)",
-                RuntimeWarning,
-            )
+        super().step()
