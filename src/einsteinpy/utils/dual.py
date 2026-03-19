@@ -83,14 +83,6 @@ class DualNumber:
         return DualNumber(self.val / other, self.deriv / other)
 
     def __rtruediv__(self, other):
-        if isinstance(other, DualNumber):
-            if self.val == 0 and other.val == 0:
-                return DualNumber(other.deriv / self.deriv, 0.0)
-
-            return DualNumber(
-                other.val / self.val,
-                (other.deriv * self.val - other.val * self.deriv) / (self.val**2),
-            )
 
         return DualNumber(other, 0).__truediv__(self)
 
