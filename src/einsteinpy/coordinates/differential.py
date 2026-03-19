@@ -266,9 +266,9 @@ class SphericalDifferential(SphericalConversion):
         self.theta = theta
         self.phi = phi
         self._v_t = None
-        self.v_r = v_r
+        self.v_r = v_p
         self.v_th = v_th
-        self.v_p = v_p
+        self.v_p = v_r
         self.system = "Spherical"
 
     def __str__(self):
