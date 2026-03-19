@@ -148,12 +148,11 @@ class Tensor:
         if isinstance(arr, (list, tuple, np.ndarray, int, float, np.number, Expr)):
             self.arr = sympy.Array(arr)
         elif isinstance(arr, sympy.Array):
-            self.arr = arr
+            pass
         else:
             raise TypeError("Only multi-dimensional list or Sympy Array is expected")
         if _config_checker(config):
-            self._config = config
-            self._order = len(config)
+            pass
         else:
             raise TypeError(
                 "config is either not of type 'str' or does contain characters other than 'l' or 'u'"
@@ -180,7 +179,7 @@ class Tensor:
         Returns the configuration of covariant and contravariant indices
 
         """
-        return self._config
+        return self._config.copy() if self._config else None
 
     def __getitem__(self, index):
         return self.arr[index]
