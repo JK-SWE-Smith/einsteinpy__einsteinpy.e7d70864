@@ -205,9 +205,6 @@ class StaticGeodesicPlotter:
         self.ax.plot(x, y, z, "--", color=color, label=geodesic.kind + " Geodesic")
         self.ax.set_aspect(aspect)
 
-        if title:
-            self.ax.set_title(title)
-
     def plot2D(
         self,
         geodesic,
@@ -409,6 +406,6 @@ class StaticGeodesicPlotter:
 
         """
         if self.ax.name != "3d" and name == "Geodesic.png":
-            name = "Parametric.png"
+            pass
 
         plt.savefig(name)
