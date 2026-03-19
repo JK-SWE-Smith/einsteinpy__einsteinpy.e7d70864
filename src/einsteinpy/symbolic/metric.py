@@ -4,12 +4,18 @@ from einsteinpy.symbolic.helpers import _change_name
 from einsteinpy.symbolic.tensor import BaseRelativityTensor
 
 
+import sympy
+
+from einsteinpy.symbolic.helpers import _change_name
+from einsteinpy.symbolic.tensor import BaseRelativityTensor
+
+
 class MetricTensor(BaseRelativityTensor):
     """
     Class to define a metric tensor for a space-time
     """
 
-    def __init__(self, arr, syms, config="ll", name="GenericMetricTensor"):
+    def __init__(self, arr, syms, config='ll', name='GenericMetricTensor'):
         """
         Constructor and Initializer
 
@@ -34,15 +40,24 @@ class MetricTensor(BaseRelativityTensor):
             config has more or less than 2 indices
 
         """
-        super(MetricTensor, self).__init__(
-            arr=arr, syms=syms, config=config, parent_metric=self, name=name
-        )
-        self._order = 2
-        self._invmetric = None
-        if not len(config) == self._order:
-            raise ValueError("config should be of length {}".format(self._order))
+        # Validate arr
+        if isinstance(arr, list):
+            arr = sympy.Array(arr)
+        elif not isinstance(arr, sympy.tensor.array.NDimArray):
+            raise TypeError("arr must be a list or sympy Array")
+        
+        # Validate syms
+        if not isinstance(syms, (tuple, list)):
+            raise TypeError("syms must be a tuple or list")
+        
+        # Validate config
+        if not isinstance(config, str) or len(config) != 2:
+            raise ValueError("config must be a string of length 2")
+        
+        # Call parent initializer
+        super().__init__(arr, syms, config, name)
 
-    def change_config(self, newconfig="uu"):
+    def change_config(self, newconfig='uu'):
         """
         Changes the index configuration(contravariant/covariant)
 
@@ -63,21 +78,19 @@ class MetricTensor(BaseRelativityTensor):
             This constraint is in place because we are dealing with Metric Tensor.
 
         """
+        if newconfig not in ('ll', 'uu'):
+            raise ValueError("newconfig must be 'll' or 'uu'")
+        
         if newconfig == self.config:
             return self
-        if newconfig == "uu" or newconfig == "ll":
-            inv_met = MetricTensor(
-                sympy.simplify(sympy.Matrix(self.arr.tolist()).inv()).tolist(),
-                self.syms,
-                config=newconfig,
-                name=_change_name(self.name, context="__" + newconfig),
-            )
-            inv_met._invmetric = self
-            return inv_met
-
-        raise ValueError(
-            "Configuration can't have one upper and one lower index in Metric Tensor."
-        )
+        
+        # Compute inverse of the metric
+        mat = sympy.Matrix(self.array.tolist())
+        inv_mat = mat.inv()
+        inv_arr = sympy.Array(inv_mat.tolist())
+        
+        # Create new MetricTensor with new configuration
+        return MetricTensor(inv_arr, self.syms, newconfig, self.name)
 
     def inv(self):
         """
@@ -90,12 +103,20 @@ class MetricTensor(BaseRelativityTensor):
             New Metric which is the inverse of original Metric.
 
         """
-        if self._invmetric is None:
-            if self.config == "ll":
-                self._invmetric = self.change_config("uu")
-            else:
-                self._invmetric = self.change_config("ll")
-        return self._invmetric
+        if self.config == 'll':
+            newconfig = 'uu'
+        else:
+            newconfig = 'll'
+        
+        # Compute inverse
+        mat = sympy.Matrix(self.array.tolist())
+        inv_mat = mat.inv()
+        inv_arr = sympy.Array(inv_mat.tolist())
+        
+        # Create name for inverse metric
+        name = "Inverse of " + self.name
+        
+        return MetricTensor(inv_arr, self.syms, newconfig, name)
 
     def lower_config(self):
         """
@@ -108,9 +129,10 @@ class MetricTensor(BaseRelativityTensor):
             inverse of given metric if configuration is upper
 
         """
-        if self.config == "ll":
+        if self.config == 'll':
             return self
-        return self.inv()
+        else:
+            return self.inv()
 
     def lorentz_transform(self, transformation_matrix):
         """
@@ -127,10 +149,25 @@ class MetricTensor(BaseRelativityTensor):
                 lorentz transformed tensor
 
         """
-        t = super(MetricTensor, self).lorentz_transform(transformation_matrix)
-        return MetricTensor(
-            t.tensor(),
-            syms=self.syms,
-            config=self._config,
-            name=_change_name(self.name, context="__lt"),
-        )
+        # Convert transformation_matrix to SymPy Matrix
+        if isinstance(transformation_matrix, list):
+            transformation_matrix = sympy.Array(transformation_matrix)
+        
+        if isinstance(transformation_matrix, sympy.tensor.array.NDimArray):
+            L = sympy.Matrix(transformation_matrix.tolist())
+        else:
+            L = transformation_matrix
+        
+        g = sympy.Matrix(self.array.tolist())
+        
+        if self.config == 'll':
+            # Covariant transformation: L * g * L^T
+            new_g = L * g * L.T
+        else:
+            # Contravariant transformation: L^{-1}^T * g * L^{-1}
+            L_inv = L.inv()
+            new_g = L_inv.T * g * L_inv
+        
+        new_arr = sympy.Array(new_g.tolist())
+        
+        return MetricTensor(new_arr, self.syms, self.config, self.name)
