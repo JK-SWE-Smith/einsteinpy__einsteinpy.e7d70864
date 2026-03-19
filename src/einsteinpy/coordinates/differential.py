@@ -292,7 +292,7 @@ class SphericalDifferential(SphericalConversion):
 
         """
         return (
-            _c * self.t.si.value,
+            self.t.si.value,
             self.r.si.value,
             self.theta.si.value,
             self.phi.si.value,
