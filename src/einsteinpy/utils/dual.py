@@ -141,12 +141,9 @@ def _deriv(func, x):
         First partial derivative of ``func`` at ``x``
 
     """
-    funcdual = func(DualNumber(x, 1.0))
-
-    if isinstance(funcdual, DualNumber):
-        return funcdual.deriv
-
-    return 0.0
+    dual_x = DualNumber(x, 1.0)
+    result = func(dual_x)
+    return result.deriv
 
 
 def _diff_g(g, g_prms, coords, indices, wrt):
