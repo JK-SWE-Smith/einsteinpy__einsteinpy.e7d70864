@@ -117,8 +117,7 @@ class KerrNewman(BaseMetric):
 
     def _g_cov_bl(self, x_vec):
         """
-        Returns Covariant Kerr-Newman Metric Tensor \
-        in Boyer-Lindquist coordinates
+        Returns Covariant Kerr-Newman Metric Tensor     in Boyer-Lindquist coordinates
 
         Parameters
         ----------
@@ -128,30 +127,65 @@ class KerrNewman(BaseMetric):
         Returns
         -------
         ~numpy.ndarray
-            Covariant Kerr-Newman Metric Tensor \
-            in Boyer-Lindquist coordinates
+            Covariant Kerr-Newman Metric Tensor         in Boyer-Lindquist coordinates
             Numpy array of shape (4,4)
 
         """
-        r, th = x_vec[1], x_vec[2]
-        M, a = self.M.value, self.a.value
+        t, r, th, phi = x_vec
+        M, a, Q = self.M.value, self.a.value, self.Q.value
+    
+        # Get helper quantities from parent class
         alpha = super().alpha(M, a)
-        rho2, dl = super().rho(r, th, M, a) ** 2, super().delta(r, M, a)
-
-        g_cov_bl = np.zeros(shape=(4, 4), dtype=float)
-
-        g_cov_bl[0, 0] = (_c**2) * ((dl - ((alpha * np.sin(th)) ** 2)) / (rho2))
-        g_cov_bl[1, 1] = -rho2 / dl
-        g_cov_bl[2, 2] = -rho2
-        g_cov_bl[3, 3] = -(
-            (np.sin(th) ** 2)
-            * (((r**2 + alpha**2) ** 2 - dl * (alpha * np.sin(th)) ** 2) / rho2)
-        )
-        g_cov_bl[0, 3] = g_cov_bl[3, 0] = _c * (
-            (-alpha * (np.sin(th) ** 2) * (dl - (r**2) - (alpha**2))) / rho2
-        )
-
-        return g_cov_bl
+        rho2 = super().rho(r, th, M, a) ** 2
+        dl = super().delta(r, M, a)
+    
+        # Charge in geometric units: Q_geometric = Q * sqrt(G) / c^2
+        # But looking at the code, they use r_Q = sqrt(G * Q^2 / c^4) = Q * sqrt(G)/c^2
+        # So we can use Q directly in the metric formula with the right factors
+        # Actually, looking at em_potential, they use r_Q = sqrt((Q**2 * G * Cc) / c**4)
+        # But for the metric, we just need Q (the charge parameter in geometric units)
+        # The relationship is: Q_geom = Q * sqrt(G) / c^2
+        # But in the formula, we use Q^2 (which is Q_geom^2 = G * Q_si^2 / c^4)
+    
+        # Actually, looking more carefully at the code conventions:
+        # The metric uses Q in geometric units where Q_geom = Q * sqrt(G) / c^2
+        # So Q^2 in the metric formula = G * Q_si^2 / c^4
+    
+        # Get the charge parameter in geometric units
+        # Looking at the em_potential code: r_Q = sqrt((Q**2 * _G * _Cc) / _c**4)
+        # This is sqrt(G * Q^2 / c^4) which is the charge in geometric units
+        Q_geom = Q * np.sqrt(_G) / (_c**2)
+        Q2 = Q_geom ** 2
+    
+        # Compute metric components
+        # g_tt = -c^2 * (1 - 2Mr/ρ^2 + Q^2/ρ^2)
+        # But in the code, they use sch_rad = 2M (in geometric units)
+        # So 2Mr = sch_rad * r
+        g_tt = -_c**2 * (1 - self.sch_rad * r / rho2 + Q2 / rho2)
+    
+        # g_tphi = -c * (2Mra sin^2θ / ρ^2)
+        # = -c * (sch_rad * a * r * sin^2(th) / rho2)
+        g_tphi = -_c * (self.sch_rad * a * r * (np.sin(th))**2 / rho2)
+    
+        # g_rr = ρ^2 / Δ
+        g_rr = rho2 / dl
+    
+        # g_theta_theta = ρ^2
+        g_thth = rho2
+    
+        # g_phi_phi = sin^2θ * ((r^2 + a^2)^2 - Δ * a^2 * sin^2θ) / ρ^2
+        r2a2 = r**2 + a**2
+        g_phiphi = (np.sin(th))**2 * (r2a2**2 - dl * a**2 * (np.sin(th))**2) / rho2
+    
+        # Build the metric tensor
+        g_cov = np.zeros((4, 4), dtype=float)
+        g_cov[0, 0] = g_tt
+        g_cov[0, 3] = g_cov[3, 0] = g_tphi
+        g_cov[1, 1] = g_rr
+        g_cov[2, 2] = g_thth
+        g_cov[3, 3] = g_phiphi
+    
+        return g_cov
 
     def _dg_dx_bl(self, x_vec):
         """
@@ -339,8 +373,6 @@ class KerrNewman(BaseMetric):
             the supplied Coordinate System
 
         """
-        if self.coords.system == "BoyerLindquist":
-            return self._f_vec_bl(lambda_, vec)
 
         raise CoordinateError(
             "'f_vec' for Kerr-Newman Metric is available only in Boyer-Lindquist Coordinates."
