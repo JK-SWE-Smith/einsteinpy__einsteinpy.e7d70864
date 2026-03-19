@@ -292,7 +292,6 @@ class BaseMetric:
         system, M, a, Q = self.coords.system, self.M.value, self.a.value, self.Q.value
 
         r_s = 2 * M * _G / _c**2
-        alpha = BaseMetric.alpha(M, a)
         # Square of Geometrized Charge
         r_Q2 = (Q**2) * _G * _Cc / _c**4
 
