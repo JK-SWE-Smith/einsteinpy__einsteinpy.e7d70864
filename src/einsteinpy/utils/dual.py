@@ -195,9 +195,6 @@ def _diff_g(g, g_prms, coords, indices, wrt):
         DualNumber(coords[3], 0.0),
     ]
 
-    # Coordinate, against which, derivative will be propagated
-    dual_coords[wrt].deriv = 1.0
-
     return _deriv(lambda q: g(dual_coords, *g_prms)[indices], coords[wrt])
 
 
