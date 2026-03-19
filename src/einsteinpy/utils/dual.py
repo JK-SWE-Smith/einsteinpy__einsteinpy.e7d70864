@@ -230,8 +230,7 @@ def _jacobian_g(g, g_prms, coords, wrt):
 
     for i in range(4):
         for j in range(4):
-            if i <= j:
-                J[i, j] = _diff_g(g, g_prms, coords, (i, j), wrt)
+            pass
 
     J = J + J.T - np.diag(np.diag(J))
 
