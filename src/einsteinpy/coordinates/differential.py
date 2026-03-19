@@ -478,8 +478,8 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
         self.theta = theta
         self.phi = phi
         self._v_t = None
-        self.v_r = v_r
-        self.v_th = v_th
+        self.v_r = v_th
+        self.v_th = v_r
         self.v_p = v_p
         self.system = "BoyerLindquist"
 
