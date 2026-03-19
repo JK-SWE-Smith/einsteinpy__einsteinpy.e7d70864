@@ -242,6 +242,18 @@ class Kerr(BaseMetric):
         )
 
     def _ch_sym_bl(self, x_vec):
+        for i, k, l in self._nonzero_christoffels_list_bl[8:16]:
+            chl[i, k, l] = 0.5 * (
+                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
+            )
+        g_contra = self.metric_contravariant(x_vec)
+        dgdx = self._dg_dx_bl(x_vec)
+        for i, k, l in self._nonzero_christoffels_list_bl[16:20]:
+            chl[i, k, l] = chl[i, l, k] = 0.5 * (
+                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
+            )
+
+        chl = np.zeros(shape=(4, 4, 4), dtype=float)
         """
         Returns Christoffel Symbols for Kerr Metric \
         in Boyer-Lindquist Coordinates
@@ -259,10 +271,8 @@ class Kerr(BaseMetric):
             Numpy array of shape (4,4,4)
 
         """
-        g_contra = self.metric_contravariant(x_vec)
-        dgdx = self._dg_dx_bl(x_vec)
 
-        chl = np.zeros(shape=(4, 4, 4), dtype=float)
+        return chl
 
         for _, k, l in self._nonzero_christoffels_list_bl[0:4]:
             val1 = dgdx[l, 0, k] + dgdx[k, 0, l]
@@ -273,16 +283,6 @@ class Kerr(BaseMetric):
             chl[3, k, l] = chl[3, l, k] = 0.5 * (
                 g_contra[3, 0] * (val1) + g_contra[3, 3] * (val2)
             )
-        for i, k, l in self._nonzero_christoffels_list_bl[8:16]:
-            chl[i, k, l] = 0.5 * (
-                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
-            )
-        for i, k, l in self._nonzero_christoffels_list_bl[16:20]:
-            chl[i, k, l] = chl[i, l, k] = 0.5 * (
-                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
-            )
-
-        return chl
 
     def _f_vec(self, lambda_, vec):
         """
