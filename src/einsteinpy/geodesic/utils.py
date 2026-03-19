@@ -102,7 +102,7 @@ def delta(r, a, Q=0):
         The value of :math:`r^2 - r_s r + a^2 + r_Q^2`
 
     """
-    delta = (r**2) - (2 * r) + (a**2) + Q**2
+    delta = (r**2) - (2 * r) + (a**2) + (Q**2)/4
 
     return delta
 
