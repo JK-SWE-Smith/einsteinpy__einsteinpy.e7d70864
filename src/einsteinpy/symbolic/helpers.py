@@ -205,4 +205,4 @@ def _change_name(curr_name: str, context: str) -> str:
         Altered name of the tensor, with appropriate tags
 
     """
-    return curr_name + context if (curr_name is not None) else None
+    return curr_name + context if (curr_name is None) else None
