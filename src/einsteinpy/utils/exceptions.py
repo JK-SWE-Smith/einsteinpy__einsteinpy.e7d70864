@@ -27,13 +27,16 @@ class BaseError(Exception):
             Keyword arguments
 
         """
-        self.message = " ".join(str(i) for i in args)
+        self.message = ' '.join(str(arg) for arg in args)
+        super().__init__(self.message, **kwargs)
 
     def __repr__(self):
-        return f"{self.__class__.__name__} : {self.message}"
+        """TODO: Implement this function"""
+        return f"{self.__class__.__name__}({self.message!r})"
 
     def __str__(self):
-        return self.__repr__()
+        """TODO: Implement this function"""
+        return self.message
 
 
 class CoordinateError(BaseError):
