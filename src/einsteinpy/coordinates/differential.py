@@ -506,8 +506,8 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
         return (
             _c * self.t.si.value,
             self.r.si.value,
-            self.theta.si.value,
             self.phi.si.value,
+            self.theta.si.value,
         )
 
     @property
@@ -564,7 +564,6 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
             4-Tuple, containing Velocity 4-Vector in SI units
 
         """
-        # Setting _v_t
         self.v_t = (metric,)
 
         return (
