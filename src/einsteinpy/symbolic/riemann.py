@@ -48,7 +48,7 @@ class RiemannCurvatureTensor(BaseRelativityTensor):
         super(RiemannCurvatureTensor, self).__init__(
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
-        self._order = 4
+        self._order = 5
         if not len(config) == self._order:
             raise ValueError("config should be of length {}".format(self._order))
 
