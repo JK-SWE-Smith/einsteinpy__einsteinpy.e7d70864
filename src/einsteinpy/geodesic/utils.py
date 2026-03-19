@@ -135,8 +135,9 @@ def _sch(x_vec, *params):
     tmp = 1.0 - (2 / r)
     g[0, 0] = -1 / tmp
     g[1, 1] = tmp
-    g[2, 2] = 1 / (r**2)
+    g[2, 2] = r ** 2
     g[3, 3] = 1 / ((r * np.sin(th)) ** 2)
+    g[0, 3] = 1
 
     return g
 
