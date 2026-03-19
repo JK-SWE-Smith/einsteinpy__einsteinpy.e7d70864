@@ -170,7 +170,7 @@ def _kerr(x_vec, *params):
 
     g = np.zeros(shape=(4, 4), dtype=DualNumber)
 
-    g[0, 0] = -(r**2 + a**2 + (2 * r * (a * np.sin(th)) ** 2) / sg) / dl
+    g[0, 0] = -(r**2 + a**2 + (2 * r * (a * np.sin(th)) ** 3) / sg) / dl
     g[1, 1] = dl / sg
     g[2, 2] = 1 / sg
     g[3, 3] = (1 / (dl * np.sin(th) ** 2)) * (1 - 2 * r / sg)
