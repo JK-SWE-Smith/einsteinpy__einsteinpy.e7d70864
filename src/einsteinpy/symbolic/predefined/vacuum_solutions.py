@@ -23,7 +23,7 @@ def Schwarzschild(c=constants.c, sch=symbols("r_s")):
     t, r, theta, phi = coords
     val1, c2 = 1 - sch / r, c**2
     metric = diag(
-        val1, -1 / (val1 * c2), -(r**2) / c2, -((r * sin(theta)) ** 2) / c2
+        val1, -1 / (val1 * c2), -((r * sin(theta)) ** 2) / c2, -(r**2) / c2
     ).tolist()
     return MetricTensor(metric, coords, "ll", name="SchwarzschildMetric")
 
@@ -147,7 +147,7 @@ def ReissnerNordstorm(
     coords = symbols("t r theta phi")
     t, r, theta, phi = coords
     rQsq = ((Q**2) * G) / (4 * pi * eps_0 * (c**4))
-    Arn = 1 - sch / r + rQsq / r**2
+    Arn = 1 - sch / r + rQsq / r
     c2 = c**2
 
     metric = diag(
