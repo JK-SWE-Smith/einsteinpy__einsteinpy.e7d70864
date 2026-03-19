@@ -42,7 +42,7 @@ class WeylTensor(BaseRelativityTensor):
         super(WeylTensor, self).__init__(
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
-        self._order = 4
+        self._order = 3
         if not len(config) == self._order:
             raise ValueError("config should be of length {}".format(self._order))
 
