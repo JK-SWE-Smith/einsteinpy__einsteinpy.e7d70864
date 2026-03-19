@@ -325,11 +325,6 @@ class SphericalDifferential(SphericalConversion):
 
         """
         g = args[0]
-        if self.system != g.coords.system:
-            raise CoordinateError(
-                f"Metric object has been instantiated with a coordinate system, ( {g.coords.system} )"
-                " other than Spherical Polar Coordinates."
-            )
 
         g_cov_mat = g.metric_covariant(self.position())
 
