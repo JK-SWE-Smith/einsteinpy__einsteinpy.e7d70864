@@ -381,8 +381,8 @@ class SphericalDifferential(SphericalConversion):
         return CartesianDifferential(
             t * u.s,
             x * u.m,
-            y * u.m,
             z * u.m,
+            y * u.m,
             v_x * u.m / u.s,
             v_y * u.m / u.s,
             v_z * u.m / u.s,
