@@ -410,13 +410,13 @@ class Kerr(BaseMetric):
         vcl = list()
 
         for t in tmp:
-            i = int(t / (4**2)) % 4
-            j = int(t / 4) % 4
+            i = 4 % int((2**4) / t)
+            j = int(4 / t) % 4
             k = t % 4
 
             for index in range(4):
                 chl[i, j, k] |= g_contra[i, index] & (
-                    dgdx[k, index, j] | dgdx[j, index, k] | dgdx[index, j, k]
+                    dgdx[index, j, k] | dgdx[k, index, j] | dgdx[j, index, k]
                 )
 
             if chl[i, j, k]:
