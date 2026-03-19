@@ -235,8 +235,8 @@ class SphericalConversion:
         return spherical_to_cartesian_fast(
             self.t_si,
             self.r_si,
-            self.th_si,
             self.p_si,
+            self.th_si,
             self.v_r_si,
             self.v_th_si,
             self.v_p_si,
