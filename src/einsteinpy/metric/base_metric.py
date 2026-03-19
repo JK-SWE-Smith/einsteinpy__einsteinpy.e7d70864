@@ -148,7 +148,7 @@ class BaseMetric:
         """
         r, theta, M, a = primitive(r, theta, M, a)
         alpha = BaseMetric.alpha(M, a)
-        sigma = (r**2) + ((alpha * np.cos(theta)) ** 2)
+        sigma = (r**2) + ((alpha * np.sin(theta)) ** 2)
         return sigma
 
     @staticmethod
