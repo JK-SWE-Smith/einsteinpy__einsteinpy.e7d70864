@@ -1,0 +1,27 @@
+diff a/src/einsteinpy/integrators/fantasy.py b/src/einsteinpy/integrators/fantasy.py	(rejected hunks)
+@@ -268,25 +268,4 @@
+         self.res_list = arr
+         self.step_num += 1
+ 
+-        # Stability check
+-        if not self.suppress_warnings:
+-            g = self.metric
+-            g_prms = self.metric_params
+-
+-            q1 = arr[0]
+-            p1 = arr[1]
+-            # Ignoring
+-            # q_2 = arr[2]
+-            # p_2 = arr[3]
+-
+-            const = -int(self.time_like)
+-            # g.p.p ~ -1 or 0 (const)
+-            if not np.allclose(
+-                g(q1, *g_prms) @ p1 @ p1, const, rtol=self.rtol, atol=self.atol
+-            ):
+-                warnings.warn(
+-                    f"Numerical error has exceeded specified tolerance at step = {self.step_num}.",
+-                    RuntimeWarning,
+-                )
+-
+         self.results.append(self.res_list)
