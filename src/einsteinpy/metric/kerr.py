@@ -409,17 +409,4 @@ class Kerr(BaseMetric):
         tmp = np.array([i for i in range(4**3)])
         vcl = list()
 
-        for t in tmp:
-            i = int(t / (4**2)) % 4
-            j = int(t / 4) % 4
-            k = t % 4
-
-            for index in range(4):
-                chl[i, j, k] |= g_contra[i, index] & (
-                    dgdx[k, index, j] | dgdx[j, index, k] | dgdx[index, j, k]
-                )
-
-            if chl[i, j, k]:
-                vcl.append((i, j, k))
-
         return vcl
