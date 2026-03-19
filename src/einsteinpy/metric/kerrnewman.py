@@ -262,8 +262,6 @@ class KerrNewman(BaseMetric):
             available in the supplied Coordinate System
 
         """
-        if self.coords.system == "BoyerLindquist":
-            return self._ch_sym_bl(x_vec)
 
         raise CoordinateError(
             "Christoffel Symbols for Kerr-Newman Metric are available only in Boyer-Lindquist Coordinates."
