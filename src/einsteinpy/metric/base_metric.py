@@ -105,13 +105,8 @@ class BaseMetric:
         self.sch_rad = self.schwarzschild_radius(M)
 
     def __str__(self):
-        return f"(\n\
-            Name: ({self.name}),\n\
-            Coordinates: ({self.coords}),\n\
-            Mass: ({self.M}),\n\
-            Spin parameter: ({self.a}),\n\
-            Charge: ({self.Q}),\n\
-            Schwarzschild Radius: ({self.sch_rad})\n)"
+        """TODO: Implement this function"""
+        return f"{self.name} (M={self.M}, a={self.a}, Q={self.Q})"
 
     def __repr__(self):
         return f"(\n\
@@ -285,61 +280,74 @@ class BaseMetric:
         Raises
         ------
         CoordinateError
-            If ``einsteinpy.metric.*`` does not have the metric in the \
-            coordinate system, the metric object has been instantiated with
+            If ``einsteinpy.metric.*`` does not have the metric in the         coordinate system, the metric object has been instantiated with
 
         """
-        system, M, a, Q = self.coords.system, self.M.value, self.a.value, self.Q.value
-
-        r_s = 2 * M * _G / _c**2
-        alpha = BaseMetric.alpha(M, a)
-        # Square of Geometrized Charge
+        M = self.M
+        a = self.a
+        Q = self.Q
+    
+        # Get primitive values (strip units)
+        M, a, Q = primitive(M, a, Q)
+    
+        # Calculate Schwarzschild radius
+        r_s = 2 * _G * M / _c**2
+    
+        # Calculate alpha (rotational length parameter)
+        alpha = a * r_s / 2
+    
+        # Calculate geometrized charge squared
         r_Q2 = (Q**2) * _G * _Cc / _c**4
-
-        def _in_ergo(theta):
-            return (
-                r_s
-                - np.sqrt((r_s**2) - (4 * (alpha * np.cos(theta)) ** 2) - (4 * r_Q2))
-            ) / 2
-
-        def _out_ergo(theta):
-            return (
-                r_s
-                + np.sqrt((r_s**2) - (4 * (alpha * np.cos(theta)) ** 2) - (4 * r_Q2))
-            ) / 2
-
-        if self.name in ("Kerr Metric", "Kerr-Newman Metric"):
-            if system == "BoyerLindquist":  # Kerr & Kerr-Newman Geometries
-                return {
-                    "inner_ergosphere": _in_ergo,
-                    "inner_horizon": (
-                        r_s - np.sqrt((r_s**2) - (4 * alpha**2) - (4 * r_Q2))
-                    )
-                    / 2,
-                    "outer_horizon": (
-                        r_s + np.sqrt((r_s**2) - (4 * alpha**2) - (4 * r_Q2))
-                    )
-                    / 2,
-                    "outer_ergosphere": _out_ergo,
-                }
-
+    
+        # Calculate discriminant for horizons: r_s^2 - 4*(alpha^2 + r_Q^2)
+        discriminant = r_s**2 - 4 * (alpha**2 + r_Q2)
+    
+        if discriminant < 0:
+            # Naked singularity case
             raise CoordinateError(
-                "Singularities for Kerr solutions are only available in"
-                "Boyer-Lindquist Coordinates."
+                "Naked Singularity encountered! "
+                "Coordinate system not suitable for this metric."
             )
-
-        if system == "Spherical":  # Schwarzschild Geometry
-            return {
-                "inner_ergosphere": 0,
-                "inner_horizon": 0,
-                "outer_horizon": r_s,
-                "outer_ergosphere": r_s,
-            }
-
-        raise CoordinateError(
-            "Singularities for Schwarzschild Metric are only available in"
-            "Spherical Polar Coordinates."
-        )
+    
+        sqrt_disc = np.sqrt(discriminant)
+    
+        # Calculate horizons
+        outer_horizon = (r_s + sqrt_disc) / 2
+        inner_horizon = (r_s - sqrt_disc) / 2
+    
+        # Define ergosphere functions
+        def outer_ergosphere(theta):
+            """
+            Returns the value of outer ergosphere at given theta
+            """
+            theta = primitive(theta)
+            # r_e+ = r_s + sqrt(r_s^2 - 4*(alpha^2*cos^2(theta) + r_Q^2))
+            disc_ergo = r_s**2 - 4 * ((alpha * np.cos(theta))**2 + r_Q2)
+            if disc_ergo < 0:
+                raise CoordinateError(
+                    "Outer ergosphere undefined for this theta value!"
+                )
+            return r_s + np.sqrt(disc_ergo)
+    
+        def inner_ergosphere(theta):
+            """
+            Returns the value of inner ergosphere at given theta
+            """
+            theta = primitive(theta)
+            # r_e- = r_s - sqrt(r_s^2 - 4*(alpha^2*cos^2(theta) + r_Q^2))
+            disc_ergo = r_s**2 - 4 * ((alpha * np.cos(theta))**2 + r_Q2)
+            if disc_ergo < 0:
+                raise CoordinateError(
+                    "Inner ergosphere undefined for this theta value!"
+                )
+            return r_s - np.sqrt(disc_ergo)
+    
+        return {
+            "inner_ergosphere": inner_ergosphere,
+            "inner_horizon": inner_horizon,
+            "outer_horizon": outer_horizon,
+            "outer_ergosphere": outer_ergosphere
+        }
 
     def metric_covariant(self, x_vec):
         """
