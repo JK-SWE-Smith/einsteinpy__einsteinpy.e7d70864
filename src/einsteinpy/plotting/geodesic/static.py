@@ -245,9 +245,6 @@ class StaticGeodesicPlotter:
         """
         a = geodesic.metric_params[0]
         self._draw_bh_2D(a, figsize)
-
-        traj = geodesic.trajectory[1]
-        A = coordinates[0]
         B = coordinates[1]
 
         if A not in (1, 2, 3) or B not in (1, 2, 3):
@@ -265,9 +262,6 @@ class StaticGeodesicPlotter:
         self.ax.plot(
             traj[:, A], traj[:, B], "--", color=color, label=geodesic.kind + " Geodesic"
         )
-
-        if title:
-            self.ax.set_title(title)
 
     def parametric_plot(
         self,
