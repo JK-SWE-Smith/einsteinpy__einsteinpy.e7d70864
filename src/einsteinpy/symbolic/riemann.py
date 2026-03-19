@@ -106,7 +106,7 @@ class RiemannCurvatureTensor(BaseRelativityTensor):
         ch = ChristoffelSymbols.from_metric(metric)
         return cls.from_christoffels(ch, parent_metric=None)
 
-    def change_config(self, newconfig="llll", metric=None):
+    def change_config(self, newconfig='llll', metric=None):
         """
         Changes the index configuration(contravariant/covariant)
 
@@ -131,18 +131,19 @@ class RiemannCurvatureTensor(BaseRelativityTensor):
 
         """
         if metric is None:
-            metric = self._parent_metric
+            metric = self.parent_metric
         if metric is None:
-            raise Exception("Parent Metric not found, can't do configuration change")
-        new_tensor = _change_config(self, metric, newconfig)
-        new_obj = RiemannCurvatureTensor(
-            new_tensor,
-            self.syms,
+            raise Exception("Parent Metric not found, please specify a metric")
+        if len(newconfig) != self._order:
+            raise ValueError("config should be of length {}".format(self._order))
+        new_tensor = _change_config(self, newconfig, metric)
+        return RiemannCurvatureTensor(
+            new_tensor.tensor(),
+            syms=self.syms,
             config=newconfig,
             parent_metric=metric,
-            name=_change_name(self.name, context="__" + newconfig),
+            name=self.name,
         )
-        return new_obj
 
     def lorentz_transform(self, transformation_matrix):
         """
