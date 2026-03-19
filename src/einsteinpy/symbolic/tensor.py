@@ -47,7 +47,6 @@ def _change_config(tensor, metric, newconfig):
 
     # main code
     def chain_config_change():
-        t = sympy.Array(tensor.tensor())
         difflist = _difference_list(newconfig, tensor.config)
         for i, action in enumerate(difflist):
             if action == 0:
@@ -61,6 +60,7 @@ def _change_config(tensor, metric, newconfig):
                 dest.remove(0)
                 dest.insert(i, 0)
                 t = sympy.permutedims(t, dest)
+        t = sympy.Array(tensor.tensor())
         return t
 
     return chain_config_change()
