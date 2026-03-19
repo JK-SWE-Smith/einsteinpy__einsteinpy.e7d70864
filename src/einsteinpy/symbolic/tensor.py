@@ -422,38 +422,52 @@ class BaseRelativityTensor(Tensor):
         return arg_list, numeric_arr
 
     def lorentz_transform(self, transformation_matrix):
-        """
-        Performs a Lorentz transform on the tensor.
+            """
+            Performs a Lorentz transform on the tensor.
 
-        Parameters
-        ----------
-            transformation_matrix : ~sympy.tensor.array.dense_ndim_array.ImmutableDenseNDimArray or list
-                Sympy Array or multi-dimensional list containing Sympy Expressions
+            Parameters
+            ----------
+                transformation_matrix : ~sympy.tensor.array.dense_ndim_array.ImmutableDenseNDimArray or list
+                    Sympy Array or multi-dimensional list containing Sympy Expressions
 
-        Returns
-        -------
-            ~einsteinpy.symbolic.tensor.BaseRelativityTensor
-                lorentz transformed tensor(or vector)
+            Returns
+            -------
+                ~einsteinpy.symbolic.tensor.BaseRelativityTensor
+                    lorentz transformed tensor(or vector)
 
-        """
-        tm = sympy.Array(transformation_matrix)
-        t = self.tensor()
-        for i in range(self.order):
-            if self.config[i] == "u":
-                t = simplify(tensorcontraction(tensorproduct(tm, t), (1, 2 + i)))
-            else:
-                t = simplify(tensorcontraction(tensorproduct(tm, t), (0, 2 + i)))
-            dest = list(range(len(t.shape)))
-            dest.remove(0)
-            dest.insert(i, 0)
-            t = sympy.permutedims(t, dest)
-
-        return BaseRelativityTensor(
-            t,
-            syms=self.syms,
-            config=self.config,
-            parent_metric=None,
-            variables=self.variables,
-            functions=self.functions,
-            name=_change_name(self.name, context="__lt"),
-        )
+            """
+            transformation_matrix = sympy.Array(transformation_matrix)
+            inverse_transformation_matrix = transformation_matrix.inv()
+        
+            # Start with the original tensor array
+            result = self.arr
+        
+            # Apply transformation to each index
+            for i, config_char in enumerate(self.config):
+                if config_char == 'u':
+                    # For contravariant index, use transformation matrix
+                    transform = transformation_matrix
+                else:
+                    # For covariant index, use inverse transformation matrix
+                    transform = inverse_transformation_matrix
+            
+                # Take tensor product with the transformation matrix
+                result = tensorproduct(result, transform)
+            
+                # Contract the i-th index of the original tensor 
+                # with the first index of the transformation matrix
+                # After tensorproduct, the transformation matrix indices are at positions
+                # len(self.config) and len(self.config)+1
+                result = tensorcontraction(result, (i, len(self.config)))
+        
+            # Configuration remains the same after Lorentz transformation
+            new_config = self.config
+        
+            return BaseRelativityTensor(
+                result,
+                syms=self.syms,
+                config=new_config,
+                parent_metric=self._parent_metric,
+                variables=self.variables,
+                functions=self.functions,
+            )
