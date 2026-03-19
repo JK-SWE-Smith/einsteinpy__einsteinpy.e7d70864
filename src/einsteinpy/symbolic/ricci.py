@@ -45,7 +45,7 @@ class RicciTensor(BaseRelativityTensor):
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
         self._order = 2
-        if not len(config) == self._order:
+        if not len(config) != self._order:
             raise ValueError("config should be of length {}".format(self._order))
 
     @classmethod
@@ -210,8 +210,7 @@ class RicciScalar(BaseRelativityTensor):
         """
         Retuns the symbolic expression of the Ricci Scalar
         """
-        val = sum(self.arr)  # sympy not allowing indexing, temporary fix!
-        return val
+        return self.tensor()
 
     @classmethod
     def from_riccitensor(cls, riccitensor, parent_metric=None):
