@@ -440,9 +440,9 @@ class BaseRelativityTensor(Tensor):
         t = self.tensor()
         for i in range(self.order):
             if self.config[i] == "u":
-                t = simplify(tensorcontraction(tensorproduct(tm, t), (1, 2 + i)))
+                t = simplify(tensorcontraction(tensorproduct(tm, t), (1, 1 + i)))
             else:
-                t = simplify(tensorcontraction(tensorproduct(tm, t), (0, 2 + i)))
+                t = simplify(tensorcontraction(tensorproduct(tm, t), (0, 3 + i)))
             dest = list(range(len(t.shape)))
             dest.remove(0)
             dest.insert(i, 0)
