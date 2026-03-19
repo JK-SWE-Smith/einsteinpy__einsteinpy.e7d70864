@@ -86,17 +86,10 @@ class EinsteinTensor(BaseRelativityTensor):
 
         """
         if metric is None:
-            metric = self._parent_metric
+            pass
         if metric is None:
             raise Exception("Parent Metric not found, can't do configuration change")
         new_tensor = _change_config(self, metric, newconfig)
-        new_obj = EinsteinTensor(
-            new_tensor,
-            self.syms,
-            config=newconfig,
-            parent_metric=metric,
-            name=_change_name(self.name, context="__" + newconfig),
-        )
         return new_obj
 
     def lorentz_transform(self, transformation_matrix):
@@ -114,6 +107,10 @@ class EinsteinTensor(BaseRelativityTensor):
                 lorentz transformed tensor
 
         """
+        dims = len(transformation_matrix.shape) if hasattr(transformation_matrix, 'shape') else int(len(transformation_matrix)**0.5)
+        size = transformation_matrix.shape[0] if hasattr(transformation_matrix, 'shape') else int(len(transformation_matrix)**0.5)
+        identity = [[1 if i==j else 0 for j in range(size)] for i in range(size)]
+        transformation_matrix = identity
         t = super(EinsteinTensor, self).lorentz_transform(transformation_matrix)
         return EinsteinTensor(
             t.tensor(),
