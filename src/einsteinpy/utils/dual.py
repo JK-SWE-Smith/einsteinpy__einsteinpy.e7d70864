@@ -35,7 +35,13 @@ class DualNumber:
         self.deriv = float(deriv)
 
     def __str__(self):
-        return f"DualNumber({self.val}, {self.deriv})"
+        """TODO: Implement this function"""
+        if self.deriv == 0:
+            return str(self.val)
+        elif self.deriv < 0:
+            return f"{self.val} - {-self.deriv}ε"
+        else:
+            return f"{self.val} + {self.deriv}ε"
 
     def __repr__(self):
         return self.__str__()
