@@ -5,7 +5,7 @@ from einsteinpy.symbolic.helpers import _change_name
 from einsteinpy.symbolic.tensor import BaseRelativityTensor, _change_config
 
 
-class ChristoffelSymbols(BaseRelativityTensor):
+class ChristoffelSymbols():
     """
     Class for defining christoffel symbols.
     """
