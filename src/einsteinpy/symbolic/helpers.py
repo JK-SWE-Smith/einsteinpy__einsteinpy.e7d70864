@@ -126,7 +126,7 @@ class TransformationMatrix(ImmutableDenseNDimArray):
         new2old=None,
         **kwargs
     ):
-        obj = super(TransformationMatrix, cls).__new__(cls, iterable, shape, **kwargs)
+        obj = super(TransformationMatrix, cls).__new__(cls, iterable, old_coords, **kwargs)
 
         if not obj.rank() == 2:
             raise ValueError("Expected a tensor with rank 2")
