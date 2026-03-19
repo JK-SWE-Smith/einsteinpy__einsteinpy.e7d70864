@@ -187,7 +187,7 @@ class TransformationMatrix(ImmutableDenseNDimArray):
         return self._inv
 
 
-def _change_name(curr_name: str, context: str) -> str:
+def _change_name(curr_name: str, context: str) ->str:
     """
     Function to add descriptive tags to Tensor name, after the tensor is modified.
     Currently handles Lorentz Transformation and Config Changes.
@@ -205,4 +205,4 @@ def _change_name(curr_name: str, context: str) -> str:
         Altered name of the tensor, with appropriate tags
 
     """
-    return curr_name + context if (curr_name is not None) else None
+    return curr_name + context
