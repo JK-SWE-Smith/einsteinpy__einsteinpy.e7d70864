@@ -175,17 +175,22 @@ class Kerr(BaseMetric):
         # Metric is invariant on t & phi
         # Differentiation of metric wrt r
         def due_to_r():
+            """TODO: Implement this function"""
             nonlocal dgdx
-            dsdr = 2 * r
-            dddr = 2 * r - r_s
-            tmp = r_s * (sg - r * dsdr) / (sg**2)  # r_s * d (r/sg) / dr
-            dgdx[1, 0, 0] = -tmp * _c**2
-            dgdx[1, 1, 1] = -(dsdr - (sg * (dddr / dl))) / dl
-            dgdx[1, 2, 2] = -dsdr
-            dgdx[1, 3, 3] = (-2 * r + ((alpha * np.sin(th)) ** 2) * tmp) * (
-                np.sin(th) ** 2
-            )
-            dgdx[1, 0, 3] = dgdx[1, 3, 0] = _c * alpha * (np.sin(th) ** 2) * tmp
+            # Derivative of g_{00} wrt r
+            dgdx[1, 0, 0] = -(_c**2) * r_s * (sg - 2 * r**2) / (sg**2)
+    
+            # Derivative of g_{11} wrt r
+            dgdx[1, 1, 1] = -((2 * r) * dl - sg * (2 * r - r_s)) / (dl**2)
+    
+            # Derivative of g_{22} wrt r
+            dgdx[1, 2, 2] = -2 * r
+    
+            # Derivative of g_{33} wrt r
+            dgdx[1, 3, 3] = -((2 * r) + r_s * (a * np.sin(th))**2 * (sg - 2 * r**2) / (sg**2)) * (np.sin(th)**2)
+    
+            # Derivative of g_{03} (and g_{30}) wrt r
+            dgdx[1, 0, 3] = dgdx[1, 3, 0] = _c * r_s * a * (np.sin(th)**2) * (sg - 2 * r**2) / (sg**2)
 
         # Differentiation of metric wrt theta
         def due_to_theta():
