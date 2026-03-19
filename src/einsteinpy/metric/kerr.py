@@ -108,8 +108,7 @@ class Kerr(BaseMetric):
 
     def _g_cov_bl(self, x_vec):
         """
-        Returns Covariant Kerr Metric Tensor \
-        in Boyer-Lindquist coordinates
+        Returns Covariant Kerr Metric Tensor     in Boyer-Lindquist coordinates
 
         Parameters
         ----------
@@ -119,30 +118,39 @@ class Kerr(BaseMetric):
         Returns
         -------
         ~numpy.ndarray
-            Covariant Kerr Metric Tensor \
-            in Boyer-Lindquist coordinates
+            Covariant Kerr Metric Tensor         in Boyer-Lindquist coordinates
             Numpy array of shape (4,4)
 
         """
-        r, th = x_vec[1], x_vec[2]
-        r_s, M, a = self.sch_rad, self.M.value, self.a.value
-        alpha = super().alpha(M, a)
-        sg, dl = super().sigma(r, th, M, a), super().delta(r, M, a)
-
-        g_cov_bl = np.zeros(shape=(4, 4), dtype=float)
-
-        g_cov_bl[0, 0] = (1 - (r_s * r / sg)) * _c**2
-        g_cov_bl[1, 1] = -(sg / dl)
-        g_cov_bl[2, 2] = -sg
-        g_cov_bl[3, 3] = -(
-            ((r**2) + (alpha**2) + ((r_s * r * (alpha * np.sin(th)) ** 2) / sg))
-            * (np.sin(th) ** 2)
-        )
-        g_cov_bl[0, 3] = g_cov_bl[3, 0] = (_c * r_s * r * alpha * (np.sin(th) ** 2)) / (
-            sg
-        )
-
-        return g_cov_bl
+        t, r, th, ph = x_vec
+        r_s = self.sch_rad
+        M = self.M.value
+        a = self.a.value
+    
+        sg = super().sigma(r, th, M, a)
+        dl = super().delta(r, M, a)
+    
+        sinth = np.sin(th)
+        costh = np.cos(th)
+    
+        g_cov = np.zeros(shape=(4, 4), dtype=float)
+    
+        # g_tt
+        g_cov[0, 0] = -(1 - (r_s * r / sg)) * _c ** 2
+    
+        # g_rr
+        g_cov[1, 1] = sg / dl
+    
+        # g_thth
+        g_cov[2, 2] = sg
+    
+        # g_phph
+        g_cov[3, 3] = (sinth ** 2) * (r ** 2 + a ** 2 + (r_s * r * (a * sinth) ** 2) / sg)
+    
+        # g_tph = g_phth
+        g_cov[0, 3] = g_cov[3, 0] = -(_c * a * r_s * r * sinth ** 2) / sg
+    
+        return g_cov
 
     def _dg_dx_bl(self, x_vec):
         """
