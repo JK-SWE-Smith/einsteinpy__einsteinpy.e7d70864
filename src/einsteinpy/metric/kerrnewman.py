@@ -185,32 +185,28 @@ class KerrNewman(BaseMetric):
         # Differentiation of metric wrt r
         def due_to_r():
             nonlocal dgdx
-            drh2dr = 2 * r
-            dddr = 2 * r - self.sch_rad
-            dgdx[1, 0, 0] = (
-                (_c**2)
-                * (dddr * rho2 - drh2dr * (dl - (alpha * np.sin(th)) ** 2))
-                / (rho2**2)
-            )
-            dgdx[1, 1, 1] = (-1 / (dl**2)) * (drh2dr * dl - dddr * rho2)
-            dgdx[1, 2, 2] = -drh2dr
-            dgdx[1, 3, 3] = ((np.sin(th) / rho2) ** 2) * (
-                (
-                    (
-                        ((alpha * np.sin(th)) ** 2) * dddr
-                        - 4 * (r**3)
-                        - 4 * (r * (alpha**2))
-                    )
-                    * rho2
-                )
-                - (
-                    drh2dr
-                    * (((alpha * np.sin(th)) ** 2) * dl - ((r**2 + alpha**2) ** 2))
-                )
-            )
-            dgdx[1, 0, 3] = dgdx[1, 3, 0] = (
-                _c * (-alpha) * (np.sin(th) ** 2) / (rho2**2)
-            ) * ((dddr - 2 * r) * rho2 - drh2dr * (dl - r**2 - alpha**2))
+            sin_th = np.sin(th)
+            sin2_th = sin_th ** 2
+            # Derivative of g_{00} w.r.t. r
+            dg00_dr = (2 * _c**2 / rho2**2) * ((r - M) * rho2 - r * (dl - alpha**2 * sin2_th))
+            dgdx[1, 0, 0] = dg00_dr
+            # Derivative of g_{11} w.r.t. r
+            dg11_dr = -2 * (r * dl - (r - M) * rho2) / dl**2
+            dgdx[1, 1, 1] = dg11_dr
+            # Derivative of g_{22} w.r.t. r
+            dg22_dr = -2 * r
+            dgdx[1, 2, 2] = dg22_dr
+            # Derivative of g_{33} w.r.t. r
+            E = (r**2 + alpha**2)**2 - dl * (alpha**2 * sin2_th)
+            dE_dr = 4 * r * (r**2 + alpha**2) - 2 * (r - M) * (alpha**2 * sin2_th)
+            dg33_dr = -sin2_th * (dE_dr * rho2 - E * 2 * r) / rho2**2
+            dgdx[1, 3, 3] = dg33_dr
+            # Derivative of g_{03} w.r.t. r
+            G = dl - (r**2 + alpha**2)
+            dG_dr = -2 * M
+            dg03_dr = -_c * alpha * sin2_th * (dG_dr * rho2 - G * 2 * r) / rho2**2
+            dgdx[1, 0, 3] = dg03_dr
+            dgdx[1, 3, 0] = dg03_dr
 
         # Differentiation of metric wrt theta
         def due_to_theta():
