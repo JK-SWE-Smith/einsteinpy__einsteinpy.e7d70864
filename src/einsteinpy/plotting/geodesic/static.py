@@ -8,7 +8,7 @@ from mpl_toolkits import mplot3d
 
 
 class StaticGeodesicPlotter:
-    def __init__(self, ax=None, bh_colors=("#000", "#FFC"), draw_ergosphere=True):
+    def __init__(self, ax=None, bh_colors=('#000', '#FFC'), draw_ergosphere=True):
         """
         Constructor
 
@@ -32,16 +32,6 @@ class StaticGeodesicPlotter:
         self.ax = ax
         self.bh_colors = bh_colors
         self.draw_ergosphere = draw_ergosphere
-
-        if ax is not None:
-            warnings.warn(
-                """
-                Argument `ax` will be removed in Version 0.5.0.
-                Since Version 0.4.0, `StaticGeodesicPlotter` automatically
-                creates a new Axes Object.
-                """,
-                PendingDeprecationWarning,
-            )
 
     def _draw_bh(self, a, figsize=(6, 6)):
         """
