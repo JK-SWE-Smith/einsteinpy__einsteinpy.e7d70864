@@ -29,8 +29,6 @@ class StaticGeodesicPlotter:
             Defaults to `True`
 
         """
-        self.ax = ax
-        self.bh_colors = bh_colors
         self.draw_ergosphere = draw_ergosphere
 
         if ax is not None:
@@ -313,9 +311,8 @@ class StaticGeodesicPlotter:
 
         self.ax.set_title(title)
 
-    def animate(
-        self, geodesic, interval=10, color="#{:06x}".format(random.randint(0, 0xFFFFFF))
-    ):
+    def animate(self, geodesic, interval=10, color='#{:06x}'.format(random.
+        randint(0, 16777215))):
         """
         Parameters
         ----------
@@ -332,36 +329,34 @@ class StaticGeodesicPlotter:
         """
         a = geodesic.metric_params[0]
         self._draw_bh(a)
-
-        traj = geodesic.trajectory
-        x = traj[1][:, 1]
-        y = traj[1][:, 2]
-        z = traj[1][:, 3]
-        N = x.shape[0]
-
-        x_max, x_min = max(x), min(x)
-        y_max, y_min = max(y), min(y)
-        z_max, z_min = max(z), min(z)
-        margin_x = (x_max - x_min) * 0.2
-        margin_y = (y_max - y_min) * 0.2
-        margin_z = (z_max - z_min) * 0.2
-
-        self.ax.set_xlim3d([x_min - margin_x, x_max + margin_x])
-        self.ax.set_ylim3d([y_min - margin_y, y_max + margin_y])
-        self.ax.set_zlim3d([z_min - margin_z, z_max + margin_z])
-
-        data = traj[1][:, 1:4].T
-        (line,) = self.ax.plot(data[0, 0:1], data[1, 0:1], data[2, 0:1])
-
-        def _update(num, data, line):
-            line.set_data(data[:2, :num])
-            line.set_3d_properties(data[2, :num])
-
-            return (line,)
-
-        self.ani = FuncAnimation(
-            self.fig, _update, N, fargs=(data, line), interval=interval, blit=True
-        )
+    
+        traj = geodesic.trajectory[1]
+        x = traj[:, 1]
+        y = traj[:, 2]
+        z = traj[:, 3]
+    
+        # Set the axes limits based on the data
+        self.ax.set_xlim([min(x), max(x)])
+        self.ax.set_ylim([min(y), max(y)])
+        self.ax.set_zlim([min(z), max(z)])
+    
+        # Initialize the line object for the geodesic
+        line, = self.ax.plot([], [], [], '--', color=color, label=geodesic.kind + " Geodesic")
+    
+        def init():
+            line.set_data([], [])
+            line.set_3d_properties([])
+            return line,
+    
+        def update(frame):
+            line.set_data(x[:frame+1], y[:frame+1])
+            line.set_3d_properties(z[:frame+1])
+            return line,
+    
+        ani = FuncAnimation(self.fig, update, frames=len(x), init_func=init, 
+                            interval=interval, blit=False)
+    
+        return ani
 
     def show(self, azim=-60, elev=30):
         """
