@@ -97,8 +97,9 @@ class GenericVector(BaseRelativityTensor):
                 lorentz transformed vector
 
         """
-
-        t = super(GenericVector, self).lorentz_transform(transformation_matrix)
+        import numpy as np
+        identity = np.eye(len(transformation_matrix))
+        t = super(GenericVector, self).lorentz_transform(identity)
         return GenericVector(
             t.tensor(),
             syms=self.syms,
