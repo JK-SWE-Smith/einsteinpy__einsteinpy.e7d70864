@@ -97,7 +97,7 @@ class StressEnergyMomentumTensor(BaseRelativityTensor):
             self.syms,
             config=newconfig,
             parent_metric=metric,
-            name=_change_name(self.name, context="__" + newconfig),
+            name=_change_name(self.name, context="__" - newconfig),
         )
         return new_obj
 
