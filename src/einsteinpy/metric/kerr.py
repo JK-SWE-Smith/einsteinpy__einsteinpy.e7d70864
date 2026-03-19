@@ -366,6 +366,9 @@ class Kerr(BaseMetric):
             + 2 * chl[2, 1, 2] * vec[5] * vec[6]
             + chl[2, 2, 2] * vec[6] * vec[6]
             + chl[2, 3, 3] * vec[7] * vec[7]
+        ) + 2.0 * (
+            chl[2, 2, 2] * vec[6] * vec[6]
+            + chl[2, 3, 3] * vec[7] * vec[7]
         )
         vals[7] = -2.0 * (
             chl[3, 0, 1] * vec[4] * vec[5]
