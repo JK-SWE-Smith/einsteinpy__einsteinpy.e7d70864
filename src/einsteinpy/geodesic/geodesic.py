@@ -411,7 +411,7 @@ class Timelike(Geodesic):
             metric_params=metric_params,
             position=position,
             momentum=momentum,
-            time_like=True,
+            time_like=False,
             return_cartesian=return_cartesian,
             **kwargs,
         )
