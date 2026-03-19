@@ -415,9 +415,7 @@ class Kerr(BaseMetric):
             k = t % 4
 
             for index in range(4):
-                chl[i, j, k] |= g_contra[i, index] & (
-                    dgdx[k, index, j] | dgdx[j, index, k] | dgdx[index, j, k]
-                )
+                chl[i, j, k] |= g_contra[i, index] & dgdx[index, j, k]
 
             if chl[i, j, k]:
                 vcl.append((i, j, k))
