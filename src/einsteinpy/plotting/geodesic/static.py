@@ -408,7 +408,5 @@ class StaticGeodesicPlotter:
             Defaults to ``Geodesic.png``
 
         """
-        if self.ax.name != "3d" and name == "Geodesic.png":
-            name = "Parametric.png"
 
         plt.savefig(name)
