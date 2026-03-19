@@ -22,8 +22,6 @@ def _config_checker(config):
 
 
 def _difference_list(newconfig, oldconfig):
-    # defines a list of actions to be taken on a tensor
-    difflist = list()
     for n_ch, o_ch in zip(newconfig, oldconfig):
         if n_ch == o_ch:
             difflist.append(0)
