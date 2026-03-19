@@ -62,6 +62,14 @@ class WeylTensor(BaseRelativityTensor):
             Raised when the dimension of the tensor is less than 3
 
         """
+        if metric.dims == 3:
+            return cls(
+                sympy.Array(np.zeros((3, 3, 3, 3), dtype=int)),
+                metric.syms,
+                config="llll",
+                parent_metric=metric,
+            )
+        raise ValueError("Dimension of the space/space-time should be 3 or more")
         if metric.dims > 3:
             metric_cov = metric.lower_config()
             t_riemann = RiemannCurvatureTensor.from_metric(metric)
@@ -98,14 +106,6 @@ class WeylTensor(BaseRelativityTensor):
                 )
             C = sympy.simplify(sympy.Array(C))
             return cls(C, metric.syms, config="llll", parent_metric=metric)
-        if metric.dims == 3:
-            return cls(
-                sympy.Array(np.zeros((3, 3, 3, 3), dtype=int)),
-                metric.syms,
-                config="llll",
-                parent_metric=metric,
-            )
-        raise ValueError("Dimension of the space/space-time should be 3 or more")
 
     def change_config(self, newconfig="llll", metric=None):
         """
