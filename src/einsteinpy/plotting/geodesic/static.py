@@ -381,7 +381,6 @@ class StaticGeodesicPlotter:
 
         """
         figsize = self.fig.get_size_inches()
-        fontsize = max(figsize) + 1.5
         if self.ax.name == "3d":
             self.ax.view_init(azim=azim, elev=elev)
         plt.legend(prop={"size": fontsize})
@@ -393,7 +392,8 @@ class StaticGeodesicPlotter:
         Clears plot during runtime
 
         """
-        self.fig.clf()
+        if self.ax is not None:
+            self.ax.clear()
 
     def save(self, name="Geodesic.png"):
         """
