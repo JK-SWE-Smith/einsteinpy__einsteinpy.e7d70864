@@ -249,10 +249,7 @@ class InteractiveGeodesicPlotter:
         """
         a = geodesic.metric_params[0]
         self._draw_bh_2D(a, figsize)
-
-        traj = geodesic.trajectory[1]
         A = coordinates[0]
-        B = coordinates[1]
 
         if A not in (1, 2, 3) or B not in (1, 2, 3):
             raise IndexError(
