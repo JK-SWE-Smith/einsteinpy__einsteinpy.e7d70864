@@ -104,8 +104,6 @@ class Geodesic:
                     f"'{metric}' is unsupported. Currently, these metrics are supported:\
                     \n1. Schwarzschild\n2. Kerr\n3. KerrNewman\n4. Any user-supplied callable metric function"
                 )
-
-            self.metric_name = metric.__name__
             self.metric = metric
         else:
             self.metric_name = metric
@@ -115,9 +113,6 @@ class Geodesic:
         if metric == "Schwarzschild":
             self.metric_params = (0.0,)
         self.position = np.array([0.0, *position])
-        self.momentum = _P(
-            self.metric, metric_params, self.position, momentum, time_like
-        )
         self.time_like = time_like
 
         self.kind = "Time-like" if time_like else "Null-like"
