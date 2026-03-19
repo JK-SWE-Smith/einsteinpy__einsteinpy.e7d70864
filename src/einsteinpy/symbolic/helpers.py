@@ -111,10 +111,9 @@ class TransformationMatrix(ImmutableDenseNDimArray):
 
         """
 
-        # __new__() is called after __init__() automatically
         self._inv = None
         self.old_coords, self.new_coords = old_coords, new_coords
-        self.old2new, self.new2old = old2new, new2old
+        self.old2new, self.new2old = new2old, old2new
 
     def __new__(
         cls,
