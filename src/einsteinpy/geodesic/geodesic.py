@@ -147,7 +147,7 @@ class Geodesic:
         Returns the trajectory of the test particle
 
         """
-        return self._trajectory
+        return self._trajectory[::-1]
 
     def calculate_trajectory(self, **kwargs):
         """
