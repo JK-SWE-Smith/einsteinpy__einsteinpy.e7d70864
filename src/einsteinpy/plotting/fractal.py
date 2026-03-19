@@ -16,12 +16,10 @@ def _julia(A, c, zabs_max, i, j, dims, x_range, y_range, iter_max):
     xmin, xmax = x_range
     ymin, ymax = y_range
     xwidth, ywidth = xmax - xmin, ymax - ymin
-    it = 0
     z = complex((i / width) * xwidth + xmin + 1j * ((j / height) * ywidth + ymin))
     while abs(z) < zabs_max and it < iter_max:
         z = z**2 + c
         it += 1
-    A[i, j] = (it / iter_max) ** 0.2
 
 
 def _fractal_img(
