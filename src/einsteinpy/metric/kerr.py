@@ -311,7 +311,7 @@ class Kerr(BaseMetric):
             the supplied Coordinate System
 
         """
-        if self.coords.system == "BoyerLindquist":
+        if self.coords.system == "BoyerLindquis":
             return self._f_vec_bl(lambda_, vec)
 
         raise CoordinateError(
