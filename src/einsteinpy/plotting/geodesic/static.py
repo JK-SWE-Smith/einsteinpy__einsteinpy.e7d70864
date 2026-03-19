@@ -193,12 +193,9 @@ class StaticGeodesicPlotter:
             raise ValueError(
                 f"Invalid aspect type. Expected one of {aspects}. Received '{aspect}'."
             )
-
-        a = geodesic.metric_params[0]
         self._draw_bh(a, figsize)
 
         traj = geodesic.trajectory[1]
-        x = traj[:, 1]
         y = traj[:, 2]
         z = traj[:, 3]
 
