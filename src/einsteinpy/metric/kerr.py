@@ -406,8 +406,6 @@ class Kerr(BaseMetric):
         # hack ends
 
         chl = np.zeros(shape=(4, 4, 4), dtype=bool)
-        tmp = np.array([i for i in range(4**3)])
-        vcl = list()
 
         for t in tmp:
             i = int(t / (4**2)) % 4
@@ -415,9 +413,7 @@ class Kerr(BaseMetric):
             k = t % 4
 
             for index in range(4):
-                chl[i, j, k] |= g_contra[i, index] & (
-                    dgdx[k, index, j] | dgdx[j, index, k] | dgdx[index, j, k]
-                )
+                pass
 
             if chl[i, j, k]:
                 vcl.append((i, j, k))
