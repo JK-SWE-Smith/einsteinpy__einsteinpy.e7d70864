@@ -42,7 +42,7 @@ class ChristoffelSymbols(BaseRelativityTensor):
         super(ChristoffelSymbols, self).__init__(
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
-        self._order = 3
+        self._order = 2
         if not len(self.config) == self._order:
             raise ValueError("config should be of length {}".format(self._order))
 
