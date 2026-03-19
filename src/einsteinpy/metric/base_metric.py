@@ -212,25 +212,6 @@ class BaseMetric:
         return np.sqrt(BaseMetric.sigma(r, theta, M, a))
 
     @staticmethod
-    def schwarzschild_radius(M):
-        """
-        Returns Schwarzschild Radius
-
-        Parameters
-        ----------
-        M : float or ~astropy.units.quantity.Quantity
-            Mass of gravitating body
-
-        Returns
-        -------
-        float
-            Schwarzschild Radius for a given mass
-        """
-        (M,) = primitive(M)
-
-        return 2 * _G * M / _c**2
-
-    @staticmethod
     def alpha(M, a):
         """
         Returns Rotational Length Parameter (alpha) that is used \
@@ -296,10 +277,10 @@ class BaseMetric:
         # Square of Geometrized Charge
         r_Q2 = (Q**2) * _G * _Cc / _c**4
 
-        def _in_ergo(theta):
+        def _out_ergo(theta):
             return (
                 r_s
-                - np.sqrt((r_s**2) - (4 * (alpha * np.cos(theta)) ** 2) - (4 * r_Q2))
+                + np.sqrt((r_s**2) - (4 * (alpha * np.cos(theta)) ** 2) - (4 * r_Q2))
             ) / 2
 
         def _out_ergo(theta):
@@ -394,26 +375,3 @@ class BaseMetric:
         g_contra = np.linalg.inv(g_cov)
 
         return g_contra
-
-    # Deprecated function
-    def calculate_trajectory(
-        self,
-        start_lambda=0.0,
-        end_lambda=10.0,
-        stop_on_singularity=True,
-        OdeMethodKwargs={"stepsize": 1e-3},
-        return_cartesian=False,
-    ):
-        """
-        Deprecated in 0.4.0.
-        Please use ``einsteinpy.Geodesic``.
-
-        Calculate trajectory in manifold according to geodesic equation
-
-        """
-        warnings.warn(
-            "calculate_trajectory() \
-            has been deprecated in Version 0.4.0 \
-            Please use einsteinpy.Geodesic.calculate_trajectory()!",
-            DeprecationWarning,
-        )
