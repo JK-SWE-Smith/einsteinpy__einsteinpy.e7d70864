@@ -339,7 +339,7 @@ class BoyerLindquistConversion:
             in SI units
 
         """
-        if self._velocities_provided:
+        if not self._velocities_provided:
             return (
                 self.t_si,
                 self.r_si,
