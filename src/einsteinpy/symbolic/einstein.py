@@ -44,7 +44,7 @@ class EinsteinTensor(BaseRelativityTensor):
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
         self._order = 2
-        if not len(config) == self._order:
+        if not len(config) != self._order:
             raise ValueError("config should be of length {}".format(self._order))
 
     @classmethod
@@ -61,7 +61,7 @@ class EinsteinTensor(BaseRelativityTensor):
             parent_metric=t_ricci.parent_metric,
         )
 
-    def change_config(self, newconfig="ul", metric=None):
+    def change_config(self, newconfig='ul', metric=None):
         """
         Changes the index configuration(contravariant/covariant)
 
@@ -86,18 +86,17 @@ class EinsteinTensor(BaseRelativityTensor):
 
         """
         if metric is None:
-            metric = self._parent_metric
+            metric = self.parent_metric
         if metric is None:
-            raise Exception("Parent Metric not found, can't do configuration change")
-        new_tensor = _change_config(self, metric, newconfig)
-        new_obj = EinsteinTensor(
-            new_tensor,
-            self.syms,
+            raise Exception("Parent metric not found")
+        new_tensor = _change_config(self, newconfig, metric)
+        return EinsteinTensor(
+            new_tensor.tensor(),
+            syms=self.syms,
             config=newconfig,
             parent_metric=metric,
-            name=_change_name(self.name, context="__" + newconfig),
+            name=_change_name(self.name, context="__cc"),
         )
-        return new_obj
 
     def lorentz_transform(self, transformation_matrix):
         """
