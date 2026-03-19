@@ -104,11 +104,4 @@ class RK45(integrate.RK45):
         """
         Updates the value of self.t and self.y
         """
-
-        try:
-            super(RK45, self).step()
-        except RuntimeError:
-            warnings.warn(
-                "Attempt to step on a failed or finished solver. (Invalid Value or out of bounds of t_bound)",
-                RuntimeWarning,
-            )
+        super().step()
