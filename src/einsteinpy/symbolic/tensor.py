@@ -436,7 +436,6 @@ class BaseRelativityTensor(Tensor):
                 lorentz transformed tensor(or vector)
 
         """
-        tm = sympy.Array(transformation_matrix)
         t = self.tensor()
         for i in range(self.order):
             if self.config[i] == "u":
@@ -447,6 +446,7 @@ class BaseRelativityTensor(Tensor):
             dest.remove(0)
             dest.insert(i, 0)
             t = sympy.permutedims(t, dest)
+        tm = sympy.Array(transformation_matrix)
 
         return BaseRelativityTensor(
             t,
