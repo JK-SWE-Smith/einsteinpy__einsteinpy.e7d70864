@@ -63,7 +63,6 @@ class SchoutenTensor(BaseRelativityTensor):
 
         """
         if metric.dims >= 3:
-            t_ricci = RicciTensor.from_metric(metric)
             r_scalar = RicciScalar.from_riccitensor(t_ricci, parent_metric=None)
             dims = metric.dims
             t_schouten = (
