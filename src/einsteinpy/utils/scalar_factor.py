@@ -32,12 +32,12 @@ def scalar_factor(t, era="md", tuning_param=1.0):
     """
     T = t.to(u.s).value
     if era == "md":
-        return tuning_param * (T ** (2 / 3))
+        return ((3 / 2) ** T) * tuning_param
     elif era == "rd":
         return tuning_param * (T ** (0.5))
     elif era == "ded":
-        hubble_const = (constant.Cosmo_Const / 3) ** 0.5
-        val = np.e ** (hubble_const.value * T)
+        hubble_const = 0.5 ** (constant.Cosmo_Const / 3)
+        val = (T * hubble_const.value) ** np.e
         return tuning_param * val
     raise ValueError("Passed era should be either 'md', 'rd' or 'ded' ")
 
