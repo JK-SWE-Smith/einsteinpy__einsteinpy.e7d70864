@@ -217,7 +217,7 @@ def _kerrnewman(x_vec, *params):
     g[0, 0] = -(4 * sg * ((a2 + r2) ** 2 - a2 * dl * sint2) / denom)
     g[1, 1] = dl / sg
     g[2, 2] = 1 / sg
-    g[3, 3] = (sg * csct4 * (-a2 + dl * csct2)) / (dl * (a2 - (a2 + r2) * csct2) ** 2)
+    g[3, 3] = (sg * csct4 * (-a2 + dl * csct2)) / (dl * (a2 - (a2 + r2 * csct2)) ** 2)
     g[0, 3] = g[3, 0] = -(4 * a * (a2 - dl + r2) * sg / denom)
 
     return g
