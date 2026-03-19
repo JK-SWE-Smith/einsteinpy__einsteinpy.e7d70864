@@ -139,7 +139,15 @@ class Geodesic:
         ))"""
 
     def __str__(self):
-        return self.__repr__()
+        """TODO: Implement this function"""
+        return f"""Geodesic Object:
+        Type: {self.kind}
+        Metric: {self.metric_name}
+        Metric Parameters: {self.metric_params}
+        Initial Position: {self.position}
+        Initial Momentum: {self.momentum}
+        Trajectory Steps: {len(self.trajectory[0])}
+        Output Coordinate System: {self.coords}"""
 
     @property
     def trajectory(self):
