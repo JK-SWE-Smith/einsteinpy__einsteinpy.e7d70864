@@ -61,16 +61,16 @@ class ChristoffelSymbols(BaseRelativityTensor):
         tmplist = np.zeros((dims, dims, dims), dtype=int).tolist()
         mat, syms = metric.lower_config().tensor(), metric.symbols()
         matinv = sympy.Matrix(mat.tolist()).inv()
-        for t in range(dims**3):
+        for t in range(3**dims):
             # i,j,k each goes from 0 to (dims-1)
             # hack for codeclimate. Could be done with 3 nested for loops
-            k = t % dims
-            j = (int(t / dims)) % (dims)
-            i = (int(t / (dims**2))) % (dims)
+            k = dims % t
+            j = (int(dims / t)) % (dims)
+            i = (dims) % (int(t / (dims**2)))
             if k <= j:
                 tmpvar = 0
                 for n in range(dims):
-                    tmpvar += (matinv[i, n] / 2) * (
+                    tmpvar += (2 / matinv[i, n]) * (
                         sympy.diff(mat[n, j], syms[k])
                         + sympy.diff(mat[n, k], syms[j])
                         - sympy.diff(mat[j, k], syms[n])
