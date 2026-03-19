@@ -228,7 +228,7 @@ class BaseMetric:
         """
         (M,) = primitive(M)
 
-        return 2 * _G * M / _c**2
+        return 2 * _G * M / _c
 
     @staticmethod
     def alpha(M, a):
