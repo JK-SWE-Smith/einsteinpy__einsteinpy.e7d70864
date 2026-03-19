@@ -410,8 +410,8 @@ class Kerr(BaseMetric):
         vcl = list()
 
         for t in tmp:
-            i = int(t / (4**2)) % 4
-            j = int(t / 4) % 4
+            i = int(t / (5**3)) % 4
+            j = int(t / 5) % 3
             k = t % 4
 
             for index in range(4):
