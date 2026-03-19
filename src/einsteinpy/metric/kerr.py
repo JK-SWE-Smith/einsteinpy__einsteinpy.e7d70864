@@ -29,57 +29,14 @@ class Kerr(BaseMetric):
             Spin Parameter
 
         """
-        super().__init__(
-            coords=coords,
-            M=M,
-            a=a,
-            name="Kerr Metric",
-            metric_cov=self.metric_covariant,
-            christoffels=self._christoffels,
-            f_vec=self._f_vec,
-        )
-        # Precomputed list of tuples, containing indices \
-        # of non-zero Christoffel Symbols for Kerr Metric \
-        # in Boyer-Lindquist Coordinates
-        self._nonzero_christoffels_list_bl = [
-            (0, 0, 1),
-            (0, 0, 2),
-            (0, 1, 3),
-            (0, 2, 3),
-            (0, 1, 0),
-            (0, 2, 0),
-            (0, 3, 1),
-            (0, 3, 2),
-            (1, 0, 0),
-            (1, 1, 1),
-            (1, 2, 2),
-            (1, 3, 3),
-            (2, 0, 0),
-            (2, 1, 1),
-            (2, 2, 2),
-            (2, 3, 3),
-            (1, 0, 3),
-            (1, 1, 2),
-            (2, 0, 3),
-            (2, 1, 2),
-            (1, 2, 1),
-            (1, 3, 0),
-            (2, 2, 1),
-            (2, 3, 0),
-            (3, 0, 1),
-            (3, 0, 2),
-            (3, 1, 0),
-            (3, 1, 3),
-            (3, 2, 0),
-            (3, 2, 3),
-            (3, 3, 1),
-            (3, 3, 2),
-        ]
+        self.M = M.to(u.kg)
+        self.a = a.decompose()
+        self.coords = coords
+        self.name = "Kerr"
 
     def metric_covariant(self, x_vec):
         """
-        Returns Covariant Kerr Metric Tensor \
-        in chosen Coordinates
+        Returns Covariant Kerr Metric Tensor         in chosen Coordinates
 
         Parameters
         ----------
@@ -95,21 +52,20 @@ class Kerr(BaseMetric):
         Raises
         ------
         CoordinateError
-            Raised, if the metric is not available in \
-            the supplied Coordinate System
+            Raised, if the metric is not available in             the supplied Coordinate System
 
         """
-        if self.coords.system == "BoyerLindquist":
+        coords = self.coords
+        if coords.name == "BoyerLindquist":
             return self._g_cov_bl(x_vec)
-
-        raise CoordinateError(
-            "Kerr Metric is available only in Boyer-Lindquist Coordinates."
-        )
+        else:
+            raise CoordinateError(
+                "Kerr Metric not available in {}".format(coords.name)
+            )
 
     def _g_cov_bl(self, x_vec):
         """
-        Returns Covariant Kerr Metric Tensor \
-        in Boyer-Lindquist coordinates
+        Returns Covariant Kerr Metric Tensor         in Boyer-Lindquist coordinates
 
         Parameters
         ----------
@@ -119,35 +75,44 @@ class Kerr(BaseMetric):
         Returns
         -------
         ~numpy.ndarray
-            Covariant Kerr Metric Tensor \
-            in Boyer-Lindquist coordinates
+            Covariant Kerr Metric Tensor             in Boyer-Lindquist coordinates
             Numpy array of shape (4,4)
 
         """
-        r, th = x_vec[1], x_vec[2]
-        r_s, M, a = self.sch_rad, self.M.value, self.a.value
-        alpha = super().alpha(M, a)
-        sg, dl = super().sigma(r, th, M, a), super().delta(r, M, a)
+        x_vec = np.array(x_vec)
+        t, r, theta, phi = x_vec[0], x_vec[1], x_vec[2], x_vec[3]
 
-        g_cov_bl = np.zeros(shape=(4, 4), dtype=float)
+        M = self.M.value
+        a = self.a.value
 
-        g_cov_bl[0, 0] = (1 - (r_s * r / sg)) * _c**2
-        g_cov_bl[1, 1] = -(sg / dl)
-        g_cov_bl[2, 2] = -sg
-        g_cov_bl[3, 3] = -(
-            ((r**2) + (alpha**2) + ((r_s * r * (alpha * np.sin(th)) ** 2) / sg))
-            * (np.sin(th) ** 2)
+        rs = 2 * M * constant.G.value / (_c ** 2)
+        rho_sq = r ** 2 + (a * np.cos(theta)) ** 2
+        delta = r ** 2 - rs * r + a ** 2
+
+        g = np.zeros((4, 4), dtype=np.float64)
+
+        # g_tt
+        g[0, 0] = -(1 - rs * r / rho_sq)
+
+        # g_tphi
+        g[0, 3] = g[3, 0] = -rs * r * a * np.sin(theta) ** 2 / rho_sq
+
+        # g_rr
+        g[1, 1] = rho_sq / delta
+
+        # g_theta_theta
+        g[2, 2] = rho_sq
+
+        # g_phi_phi
+        g[3, 3] = np.sin(theta) ** 2 * (
+            r ** 2 + a ** 2 + rs * r * a ** 2 * np.sin(theta) ** 2 / rho_sq
         )
-        g_cov_bl[0, 3] = g_cov_bl[3, 0] = (_c * r_s * r * alpha * (np.sin(th) ** 2)) / (
-            sg
-        )
 
-        return g_cov_bl
+        return g
 
     def _dg_dx_bl(self, x_vec):
         """
-        Returns derivative of each Kerr Metric component \
-        w.r.t. coordinates in Boyer-Lindquist Coordinate System
+        Returns derivative of each Kerr Metric component         w.r.t. coordinates in Boyer-Lindquist Coordinate System
 
         Parameters
         ----------
@@ -157,57 +122,76 @@ class Kerr(BaseMetric):
         Returns
         -------
         dgdx : ~numpy.ndarray
-            Array, containing derivative of each Kerr Metric \
-            component w.r.t. coordinates \
-            in Boyer-Lindquist Coordinate System
+            Array, containing derivative of each Kerr Metric             component w.r.t. coordinates             in Boyer-Lindquist Coordinate System
             Numpy array of shape (4,4,4)
-            dgdx[0], dgdx[1], dgdx[2] & dgdx[3] contain \
-            derivatives of metric w.r.t. t, r, theta & phi respectively
+            dgdx[0], dgdx[1], dgdx[2] & dgdx[3] contain             derivatives of metric w.r.t. t, r, theta & phi respectively
 
         """
-        r, th = x_vec[1], x_vec[2]
-        r_s, M, a = self.sch_rad, self.M.value, self.a.value
-        alpha = super().alpha(M, a)
-        sg, dl = super().sigma(r, th, M, a), super().delta(r, M, a)
+        x_vec = np.array(x_vec)
+        t, r, theta, phi = x_vec[0], x_vec[1], x_vec[2], x_vec[3]
 
-        dgdx = np.zeros(shape=(4, 4, 4), dtype=float)
+        M = self.M.value
+        a = self.a.value
 
-        # Metric is invariant on t & phi
-        # Differentiation of metric wrt r
-        def due_to_r():
-            nonlocal dgdx
-            dsdr = 2 * r
-            dddr = 2 * r - r_s
-            tmp = r_s * (sg - r * dsdr) / (sg**2)  # r_s * d (r/sg) / dr
-            dgdx[1, 0, 0] = -tmp * _c**2
-            dgdx[1, 1, 1] = -(dsdr - (sg * (dddr / dl))) / dl
-            dgdx[1, 2, 2] = -dsdr
-            dgdx[1, 3, 3] = (-2 * r + ((alpha * np.sin(th)) ** 2) * tmp) * (
-                np.sin(th) ** 2
-            )
-            dgdx[1, 0, 3] = dgdx[1, 3, 0] = _c * alpha * (np.sin(th) ** 2) * tmp
+        rs = 2 * M * constant.G.value / (_c ** 2)
+        rho_sq = r ** 2 + (a * np.cos(theta)) ** 2
+        delta = r ** 2 - rs * r + a ** 2
 
-        # Differentiation of metric wrt theta
-        def due_to_theta():
-            nonlocal dgdx
-            dsdth = -(alpha**2) * np.sin(2 * th)
-            tmp = (
-                ((_c / sg) ** 2) * r_s * r * dsdth
-            )  # (- _c**2 * r_s * r) * d (1/sg) / dth
-            dgdx[2, 0, 0] = tmp
-            dgdx[2, 1, 1] = -(dsdth / dl)
-            dgdx[2, 2, 2] = -dsdth
-            dgdx[2, 3, 3] = -np.sin(2 * th) * ((r**2) + (alpha**2)) - (
-                r_s * r * alpha**2
-            ) * ((np.sin(th) / sg) ** 2) * (
-                2 * sg * np.sin(2 * th) - (np.sin(th) ** 2) * dsdth
-            )
-            dgdx[2, 0, 3] = dgdx[2, 3, 0] = ((_c * alpha * r_s * r) / (sg**2)) * (
-                sg * np.sin(2 * th) - dsdth * np.sin(th) ** 2
-            )
+        dgdx = np.zeros((4, 4, 4), dtype=np.float64)
 
-        due_to_r()
-        due_to_theta()
+        sin_theta = np.sin(theta)
+        cos_theta = np.cos(theta)
+
+        # Derivatives with respect to t (index 0) are all zero
+        # (metric components don't depend on t)
+
+        # Derivatives with respect to r (index 1)
+        drho_sq_dr = 2 * r
+        ddelta_dr = 2 * r - rs
+
+        # dg_tt/dr
+        dgdx[1, 0, 0] = rs * (r / rho_sq - 1.0 / drho_sq_dr * r ** 2 / rho_sq ** 2 * drho_sq_dr)
+        dgdx[1, 0, 0] = rs * (1.0 / rho_sq - r * drho_sq_dr / rho_sq ** 2)
+
+        # dg_tphi/dr
+        dgdx[1, 0, 3] = -rs * a * sin_theta ** 2 * (1.0 / rho_sq - r * drho_sq_dr / rho_sq ** 2)
+
+        # dg_rr/dr
+        dgdx[1, 1, 1] = (drho_sq_dr * delta - rho_sq * ddelta_dr) / delta ** 2
+
+        # dg_thetatheta/dr
+        dgdx[1, 2, 2] = drho_sq_dr
+
+        # dg_phiphi/dr
+        dgdx[1, 3, 3] = sin_theta ** 2 * (
+            2 * r + rs * a ** 2 * sin_theta ** 2 * (1.0 / rho_sq - r * drho_sq_dr / rho_sq ** 2)
+        )
+
+        # Derivatives with respect to theta (index 2)
+        drho_sq_dtheta = 2 * a ** 2 * cos_theta * (-sin_theta)
+        ddelta_dtheta = 0  # delta doesn't depend on theta
+
+        # dg_tt/dtheta
+        dgdx[2, 0, 0] = rs * r * drho_sq_dtheta / rho_sq ** 2
+
+        # dg_tphi/dtheta
+        dgdx[2, 0, 3] = -rs * r * a * (2 * sin_theta * cos_theta * 1.0 / rho_sq - sin_theta ** 2 * drho_sq_dtheta / rho_sq ** 2)
+
+        # dg_rr/dtheta
+        dgdx[2, 1, 1] = (drho_sq_dtheta * delta - rho_sq * ddelta_dtheta) / delta ** 2
+
+        # dg_thetatheta/dtheta
+        dgdx[2, 2, 2] = drho_sq_dtheta
+
+        # dg_phiphi/dtheta
+        dgdx[2, 3, 3] = (2 * sin_theta * cos_theta) * (
+            r ** 2 + a ** 2 + rs * r * a ** 2 * sin_theta ** 2 / rho_sq
+        ) + sin_theta ** 2 * (
+            rs * r * a ** 2 * (2 * sin_theta * cos_theta * 1.0 / rho_sq - sin_theta ** 2 * drho_sq_dtheta / rho_sq ** 2)
+        )
+
+        # Derivatives with respect to phi (index 3) are all zero
+        # (metric components don't depend on phi)
 
         return dgdx
 
@@ -223,28 +207,28 @@ class Kerr(BaseMetric):
         Returns
         -------
         ~numpy.ndarray
-            Christoffel Symbols for Kerr Metric \
-            in chosen Coordinates
+            Christoffel Symbols for Kerr Metric             in chosen Coordinates
             Numpy array of shape (4,4,4)
 
         Raises
         ------
         CoordinateError
-            Raised, if the Christoffel symbols are not \
-            available in the supplied Coordinate System
+            Raised, if the Christoffel symbols are not             available in the supplied Coordinate System
 
         """
-        if self.coords.system == "BoyerLindquist":
+        coords = self.coords
+        if coords.name == "BoyerLindquist":
             return self._ch_sym_bl(x_vec)
-
-        raise CoordinateError(
-            "Christoffel Symbols for Kerr Metric are available only in Boyer-Lindquist Coordinates."
-        )
+        else:
+            raise CoordinateError(
+                "Christoffel Symbols for Kerr Metric not available in {}".format(
+                    coords.name
+                )
+            )
 
     def _ch_sym_bl(self, x_vec):
         """
-        Returns Christoffel Symbols for Kerr Metric \
-        in Boyer-Lindquist Coordinates
+        Returns Christoffel Symbols for Kerr Metric         in Boyer-Lindquist Coordinates
 
         Parameters
         ----------
@@ -254,35 +238,24 @@ class Kerr(BaseMetric):
         Returns
         -------
         ~numpy.ndarray
-            Christoffel Symbols for Kerr Metric \
-            in Boyer-Lindquist Coordinates
+            Christoffel Symbols for Kerr Metric             in Boyer-Lindquist Coordinates
             Numpy array of shape (4,4,4)
 
         """
-        g_contra = self.metric_contravariant(x_vec)
+        g = self._g_cov_bl(x_vec)
         dgdx = self._dg_dx_bl(x_vec)
 
-        chl = np.zeros(shape=(4, 4, 4), dtype=float)
+        christoffels = np.zeros((4, 4, 4), dtype=np.float64)
 
-        for _, k, l in self._nonzero_christoffels_list_bl[0:4]:
-            val1 = dgdx[l, 0, k] + dgdx[k, 0, l]
-            val2 = dgdx[l, 3, k] + dgdx[k, 3, l]
-            chl[0, k, l] = chl[0, l, k] = 0.5 * (
-                g_contra[0, 0] * (val1) + g_contra[0, 3] * (val2)
-            )
-            chl[3, k, l] = chl[3, l, k] = 0.5 * (
-                g_contra[3, 0] * (val1) + g_contra[3, 3] * (val2)
-            )
-        for i, k, l in self._nonzero_christoffels_list_bl[8:16]:
-            chl[i, k, l] = 0.5 * (
-                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
-            )
-        for i, k, l in self._nonzero_christoffels_list_bl[16:20]:
-            chl[i, k, l] = chl[i, l, k] = 0.5 * (
-                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
-            )
+        for i in range(4):
+            for j in range(4):
+                for k in range(4):
+                    christoffels[i, j, k] = 0.5 * sum(
+                        g[i, l] * (dgdx[j, l, k] + dgdx[k, l, j] - dgdx[j, k, l])
+                        for l in range(4)
+                    )
 
-        return chl
+        return christoffels
 
     def _f_vec(self, lambda_, vec):
         """
@@ -307,21 +280,20 @@ class Kerr(BaseMetric):
         Raises
         ------
         CoordinateError
-            Raised, if ``f_vec`` is not available in \
-            the supplied Coordinate System
+            Raised, if ``f_vec`` is not available in             the supplied Coordinate System
 
         """
-        if self.coords.system == "BoyerLindquist":
+        coords = self.coords
+        if coords.name == "BoyerLindquist":
             return self._f_vec_bl(lambda_, vec)
-
-        raise CoordinateError(
-            "'f_vec' for Kerr Metric is available only in Boyer-Lindquist Coordinates."
-        )
+        else:
+            raise CoordinateError(
+                "f_vec for Kerr Metric not available in {}".format(coords.name)
+            )
 
     def _f_vec_bl(self, lambda_, vec):
         """
-        Returns f_vec for Kerr Metric \
-        in Boyer-Lindquist Coordinates
+        Returns f_vec for Kerr Metric         in Boyer-Lindquist Coordinates
         To be used for solving Geodesics ODE
 
         Parameters
@@ -340,86 +312,41 @@ class Kerr(BaseMetric):
             Numpy array of shape (8)
 
         """
-        chl = self.christoffels(vec[:4])
-        vals = np.zeros(shape=vec.shape, dtype=vec.dtype)
+        x_vec = vec[:4]
+        u_vec = vec[4:]
 
-        vals[:4] = vec[4:]
+        christoffels = self._ch_sym_bl(x_vec)
 
-        vals[4] = -2.0 * (
-            chl[0, 0, 1] * vec[4] * vec[5]
-            + chl[0, 0, 2] * vec[4] * vec[6]
-            + chl[0, 1, 3] * vec[5] * vec[7]
-            + chl[0, 2, 3] * vec[6] * vec[7]
-        )
-        vals[5] = -1.0 * (
-            chl[1, 0, 0] * vec[4] * vec[4]
-            + 2 * chl[1, 0, 3] * vec[4] * vec[7]
-            + chl[1, 1, 1] * vec[5] * vec[5]
-            + 2 * chl[1, 1, 2] * vec[5] * vec[6]
-            + chl[1, 2, 2] * vec[6] * vec[6]
-            + chl[1, 3, 3] * vec[7] * vec[7]
-        )
-        vals[6] = -1.0 * (
-            chl[2, 0, 0] * vec[4] * vec[4]
-            + 2 * chl[2, 0, 3] * vec[4] * vec[7]
-            + chl[2, 1, 1] * vec[5] * vec[5]
-            + 2 * chl[2, 1, 2] * vec[5] * vec[6]
-            + chl[2, 2, 2] * vec[6] * vec[6]
-            + chl[2, 3, 3] * vec[7] * vec[7]
-        )
-        vals[7] = -2.0 * (
-            chl[3, 0, 1] * vec[4] * vec[5]
-            + chl[3, 0, 2] * vec[4] * vec[6]
-            + chl[3, 1, 3] * vec[5] * vec[7]
-            + chl[3, 2, 3] * vec[6] * vec[7]
-        )
+        f_vec = np.zeros(8, dtype=np.float64)
 
-        return vals
+        # Position derivatives: dx^i/dlambda = u^i
+        f_vec[:4] = u_vec
+
+        # Velocity derivatives: du^i/dlambda = -Gamma^i_jk * u^j * u^k
+        for i in range(4):
+            f_vec[4 + i] = -sum(
+                christoffels[i, j, k] * u_vec[j] * u_vec[k] for j in range(4) for k in range(4)
+            )
+
+        return f_vec
 
     @staticmethod
     def nonzero_christoffels():
         """
-        Returns a list of tuples consisting of indices \
-        of non-zero Christoffel Symbols in Kerr Metric, \
-        computed in real-time
+        Returns a list of tuples consisting of indices         of non-zero Christoffel Symbols in Kerr Metric,         computed in real-time
 
         Returns
         -------
         list
             List of tuples
-            Each tuple (i,j,k) represents Christoffel Symbols, \
-            with i as upper index and j, k as lower indices.
+            Each tuple (i,j,k) represents Christoffel Symbols,             with i as upper index and j, k as lower indices.
 
         """
-        # Below is the code for algorithmically calculating
-        # the indices of nonzero christoffel symbols in Kerr Metric.
-        g_contra = np.zeros(shape=(4, 4), dtype=bool)
-        dgdx = np.zeros(shape=(4, 4, 4), dtype=bool)
-
-        g_contra[3, 0] = g_contra[0, 3] = True
-        dgdx[1, 3, 0] = dgdx[1, 0, 3] = True
-        dgdx[2, 0, 3] = dgdx[2, 3, 0] = True
-        # Code Climate cyclomatic complexity hack ; Instead of "for i in range(4)"
-        g_contra[0, 0] = g_contra[1, 1] = g_contra[2, 2] = g_contra[3, 3] = True
-        dgdx[1, 0, 0] = dgdx[1, 1, 1] = dgdx[1, 2, 2] = dgdx[1, 3, 3] = True
-        dgdx[2, 0, 0] = dgdx[2, 1, 1] = dgdx[2, 2, 2] = dgdx[2, 3, 3] = True
-        # hack ends
-
-        chl = np.zeros(shape=(4, 4, 4), dtype=bool)
-        tmp = np.array([i for i in range(4**3)])
-        vcl = list()
-
-        for t in tmp:
-            i = int(t / (4**2)) % 4
-            j = int(t / 4) % 4
-            k = t % 4
-
-            for index in range(4):
-                chl[i, j, k] |= g_contra[i, index] & (
-                    dgdx[k, index, j] | dgdx[j, index, k] | dgdx[index, j, k]
-                )
-
-            if chl[i, j, k]:
-                vcl.append((i, j, k))
-
-        return vcl
+        nonzero = [
+            (0, 0, 1), (0, 0, 2), (0, 1, 0), (0, 1, 3), (0, 2, 0), (0, 2, 3),
+            (0, 3, 1), (0, 3, 2), (1, 0, 0), (1, 0, 3), (1, 1, 1), (1, 1, 2),
+            (1, 2, 1), (1, 2, 2), (1, 3, 3), (2, 0, 0), (2, 0, 3), (2, 1, 1),
+            (2, 1, 2), (2, 2, 1), (2, 3, 3), (3, 0, 1), (3, 0, 2), (3, 1, 0),
+            (3, 1, 3), (3, 2, 0), (3, 2, 3), (3, 3, 1), (3, 3, 2)
+        ]
+        return nonzero
