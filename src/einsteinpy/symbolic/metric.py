@@ -65,15 +65,6 @@ class MetricTensor(BaseRelativityTensor):
         """
         if newconfig == self.config:
             return self
-        if newconfig == "uu" or newconfig == "ll":
-            inv_met = MetricTensor(
-                sympy.simplify(sympy.Matrix(self.arr.tolist()).inv()).tolist(),
-                self.syms,
-                config=newconfig,
-                name=_change_name(self.name, context="__" + newconfig),
-            )
-            inv_met._invmetric = self
-            return inv_met
 
         raise ValueError(
             "Configuration can't have one upper and one lower index in Metric Tensor."
