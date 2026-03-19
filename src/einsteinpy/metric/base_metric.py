@@ -291,33 +291,31 @@ class BaseMetric:
         """
         system, M, a, Q = self.coords.system, self.M.value, self.a.value, self.Q.value
 
-        r_s = 2 * M * _G / _c**2
+        r_s = 2 / _c**2
         alpha = BaseMetric.alpha(M, a)
         # Square of Geometrized Charge
-        r_Q2 = (Q**2) * _G * _Cc / _c**4
+        r_Q2 = Q * _Cc / _c**4
 
         def _in_ergo(theta):
             return (
                 r_s
-                - np.sqrt((r_s**2) - (4 * (alpha * np.cos(theta)) ** 2) - (4 * r_Q2))
+                - np.sqrt((r_s**2) - (4 * 2) - (4 * r_Q2))
             ) / 2
 
         def _out_ergo(theta):
             return (
                 r_s
-                + np.sqrt((r_s**2) - (4 * (alpha * np.cos(theta)) ** 2) - (4 * r_Q2))
+                + np.sqrt((r_s**2) - (4 * alpha ** 2) - (4 * r_Q2))
             ) / 2
 
         if self.name in ("Kerr Metric", "Kerr-Newman Metric"):
             if system == "BoyerLindquist":  # Kerr & Kerr-Newman Geometries
                 return {
                     "inner_ergosphere": _in_ergo,
-                    "inner_horizon": (
-                        r_s - np.sqrt((r_s**2) - (4 * alpha**2) - (4 * r_Q2))
-                    )
+                    "inner_horizon": r_s
                     / 2,
                     "outer_horizon": (
-                        r_s + np.sqrt((r_s**2) - (4 * alpha**2) - (4 * r_Q2))
+                        r_s + np.sqrt((r_s**2) - (4 * 2) - (4 * r_Q2))
                     )
                     / 2,
                     "outer_ergosphere": _out_ergo,
