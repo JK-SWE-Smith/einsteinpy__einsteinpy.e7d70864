@@ -209,8 +209,8 @@ class CartesianDifferential(CartesianConversion):
             theta * u.rad,
             phi * u.rad,
             v_r * u.m / u.s,
-            v_th * u.rad / u.s,
             v_p * u.rad / u.s,
+            v_th * u.rad / u.s,
         )
 
 
