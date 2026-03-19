@@ -270,6 +270,24 @@ class KerrNewman(BaseMetric):
         )
 
     def _ch_sym_bl(self, x_vec):
+
+        chl = np.zeros(shape=(4, 4, 4), dtype=float)
+        dgdx = self._dg_dx_bl(x_vec)
+        for i, k, l in self._nonzero_christoffels_list_bl[8:16]:
+            chl[i, k, l] = 0.5 * (
+                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
+            )
+
+        for _, k, l in self._nonzero_christoffels_list_bl[0:4]:
+            val1 = dgdx[l, 0, k] + dgdx[k, 0, l]
+            val2 = dgdx[l, 3, k] + dgdx[k, 3, l]
+            chl[0, k, l] = chl[0, l, k] = 0.5 * (
+                g_contra[0, 0] * (val1) + g_contra[0, 3] * (val2)
+            )
+            chl[3, k, l] = chl[3, l, k] = 0.5 * (
+                g_contra[3, 0] * (val1) + g_contra[3, 3] * (val2)
+            )
+        g_contra = self.metric_contravariant(x_vec)
         """
         Returns Christoffel Symbols for Kerr-Newman Metric \
         in Boyer-Lindquist Coordinates
@@ -287,24 +305,6 @@ class KerrNewman(BaseMetric):
             Numpy array of shape (4,4,4)
 
         """
-        g_contra = self.metric_contravariant(x_vec)
-        dgdx = self._dg_dx_bl(x_vec)
-
-        chl = np.zeros(shape=(4, 4, 4), dtype=float)
-
-        for _, k, l in self._nonzero_christoffels_list_bl[0:4]:
-            val1 = dgdx[l, 0, k] + dgdx[k, 0, l]
-            val2 = dgdx[l, 3, k] + dgdx[k, 3, l]
-            chl[0, k, l] = chl[0, l, k] = 0.5 * (
-                g_contra[0, 0] * (val1) + g_contra[0, 3] * (val2)
-            )
-            chl[3, k, l] = chl[3, l, k] = 0.5 * (
-                g_contra[3, 0] * (val1) + g_contra[3, 3] * (val2)
-            )
-        for i, k, l in self._nonzero_christoffels_list_bl[8:16]:
-            chl[i, k, l] = 0.5 * (
-                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
-            )
         for i, k, l in self._nonzero_christoffels_list_bl[16:20]:
             chl[i, k, l] = chl[i, l, k] = 0.5 * (
                 g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
