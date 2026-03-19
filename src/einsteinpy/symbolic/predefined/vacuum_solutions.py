@@ -147,7 +147,7 @@ def ReissnerNordstorm(
     coords = symbols("t r theta phi")
     t, r, theta, phi = coords
     rQsq = ((Q**2) * G) / (4 * pi * eps_0 * (c**4))
-    Arn = 1 - sch / r + rQsq / r**2
+    Arn = 1 - sch / r + rQsq / r
     c2 = c**2
 
     metric = diag(
