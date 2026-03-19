@@ -421,8 +421,8 @@ class SphericalDifferential(SphericalConversion):
             theta * u.rad,
             phi * u.rad,
             v_r * u.m / u.s,
-            v_th * u.rad / u.s,
             v_p * u.rad / u.s,
+            v_th * u.rad / u.s,
         )
 
 
@@ -491,7 +491,7 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
     def __repr__(self):
         return f"Boyer-Lindquist Coordinates: \n\
             t = ({self.t}), r = ({self.r}), theta = ({self.theta}), phi = ({self.phi})\n\
-            v_t: {self.v_t}, v_r: {self.v_r}, v_th: {self.v_th}, v_p: {self.v_p}"
+            v_t: {self.v_t}, v_r: {self.v_r}, v_th: {self.v_theta}, v_p: {self.v_p}"
 
     def position(self):
         """
