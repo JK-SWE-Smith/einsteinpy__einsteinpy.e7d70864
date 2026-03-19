@@ -10,7 +10,7 @@ _G = constant.G.value
 _Cc = constant.coulombs_const.value
 
 
-class KerrNewman(BaseMetric):
+class KerrNewman():
     """
     Class for defining Kerr-Newman Goemetry
 
@@ -114,44 +114,6 @@ class KerrNewman(BaseMetric):
         raise CoordinateError(
             "Kerr-Newman Metric is available only in Boyer-Lindquist Coordinates."
         )
-
-    def _g_cov_bl(self, x_vec):
-        """
-        Returns Covariant Kerr-Newman Metric Tensor \
-        in Boyer-Lindquist coordinates
-
-        Parameters
-        ----------
-        x_vec : array_like
-            Position 4-Vector
-
-        Returns
-        -------
-        ~numpy.ndarray
-            Covariant Kerr-Newman Metric Tensor \
-            in Boyer-Lindquist coordinates
-            Numpy array of shape (4,4)
-
-        """
-        r, th = x_vec[1], x_vec[2]
-        M, a = self.M.value, self.a.value
-        alpha = super().alpha(M, a)
-        rho2, dl = super().rho(r, th, M, a) ** 2, super().delta(r, M, a)
-
-        g_cov_bl = np.zeros(shape=(4, 4), dtype=float)
-
-        g_cov_bl[0, 0] = (_c**2) * ((dl - ((alpha * np.sin(th)) ** 2)) / (rho2))
-        g_cov_bl[1, 1] = -rho2 / dl
-        g_cov_bl[2, 2] = -rho2
-        g_cov_bl[3, 3] = -(
-            (np.sin(th) ** 2)
-            * (((r**2 + alpha**2) ** 2 - dl * (alpha * np.sin(th)) ** 2) / rho2)
-        )
-        g_cov_bl[0, 3] = g_cov_bl[3, 0] = _c * (
-            (-alpha * (np.sin(th) ** 2) * (dl - (r**2) - (alpha**2))) / rho2
-        )
-
-        return g_cov_bl
 
     def _dg_dx_bl(self, x_vec):
         """
