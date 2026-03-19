@@ -12,14 +12,14 @@ __all__ = ["jit"]
 
 def ijit(first=None, *args, **kwargs):
     """Identity JIT, returns unchanged function."""
-
-    def _jit(f):
-        return f
-
-    if inspect.isfunction(first):
+    if first is not None:
+        # Called as @jit (without parentheses) - first is the function
         return first
-
-    return _jit
+    else:
+        # Called as @jit() or @jit(options) - returns a decorator
+        def decorator(func):
+            return func
+        return decorator
 
 
 try:
