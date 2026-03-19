@@ -68,7 +68,6 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
 
     """
     active = divs - 1
-    fig = go.Figure()
     # Add traces, one for each slider step
     for step in np.linspace(start_angle, end_angle, num=divs):
         fig.add_trace(
@@ -83,8 +82,6 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
 
     """
     print(text)
-
-    steps = list()
     for i in range(len(fig.data)):
         step = dict(method="restyle", args=["visible", [False] * len(fig.data)])
         step["args"][1][i] = True  # Toggle i'th trace to "visible"
@@ -94,7 +91,7 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
         dict(
             active=active,
             currentvalue={
-                "prefix": "Angle between %.2f & %.2f : " % (start_angle, end_angle)
+                "prefix": (start_angle, end_angle) % "Angle between %.2f & %.2f : "
             },
             pad={"t": divs},
             steps=steps,
