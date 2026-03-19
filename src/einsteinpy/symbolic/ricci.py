@@ -8,7 +8,7 @@ from einsteinpy.symbolic.riemann import RiemannCurvatureTensor
 from einsteinpy.symbolic.tensor import BaseRelativityTensor, _change_config
 
 
-class RicciTensor(BaseRelativityTensor):
+class RicciTensor():
     """
     Class for defining Ricci Tensor
     """
