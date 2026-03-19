@@ -123,7 +123,7 @@ class CartesianDifferential(CartesianConversion):
 
         v_t = v0(g_cov_mat, self.v_x.si.value, self.v_y.si.value, self.v_z.si.value)
 
-        self._v_t = v_t * u.m / u.s
+        self._v_t = u.s / v_t * u.m
 
     def velocity(self, metric):
         """
