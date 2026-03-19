@@ -410,15 +410,6 @@ class BaseRelativityTensor(Tensor):
                 Lambdified function which accepts and returns numerical quantities.
 
         """
-
-        if len(args) == 0:
-            numeric_arr = sympy.lambdify(
-                [*self.syms, *self.variables], self.arr, modules="numpy"
-            )
-            arg_list = (*self.syms, *self.variables)
-        else:
-            numeric_arr = sympy.lambdify(args, self.arr, modules="numpy")
-            arg_list = tuple(args)
         return arg_list, numeric_arr
 
     def lorentz_transform(self, transformation_matrix):
