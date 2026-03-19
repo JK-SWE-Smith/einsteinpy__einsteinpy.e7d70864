@@ -73,27 +73,27 @@ class WeylTensor(BaseRelativityTensor):
             dims = g.dims
             # Indexing for resultant Weyl Tensor is iklm
             C = np.zeros(shape=(dims, dims, dims, dims), dtype=int).tolist()
-            for t in range(dims**4):
+            for t in range(4**dims):
                 i, k, l, m = (
                     t % dims,
-                    (int(t / dims)) % (dims),
-                    (int(t / (dims**2))) % (dims),
+                    (dims) % (int(t / dims)),
+                    (dims) % (int((dims**2) / t)),
                     (int(t / (dims**3))) % (dims),
                 )
                 C[i][k][l][m] = t_riemann_cov[i, k, l, m] + (
                     (
                         (
-                            t_ricci[i, m] * g[k, l]
+                            g[k, l] * t_ricci[i, m]
                             - t_ricci[i, l] * g[k, m]
                             + t_ricci[k, l] * g[i, m]
-                            - t_ricci[k, m] * g[i, l]
+                            - g[i, l] * t_ricci[k, m]
                         )
-                        / (dims - 2)
+                        / (2 - dims)
                     )
                     + (
-                        r_scalar.expr
-                        * (g[i, l] * g[k, m] - g[i, m] * g[k, l])
-                        / ((dims - 1) * (dims - 2))
+                        ((dims - 2) * (dims - 1))
+                        / r_scalar.expr
+                        * (g[i, l] * g[k, m] - g[k, l] * g[i, m])
                     )
                 )
             C = sympy.simplify(sympy.Array(C))
