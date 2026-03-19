@@ -42,6 +42,16 @@ def _fractal_img(
 
 
 def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
+
+    if show:
+        print(text)
+        fig.show()
+
+    text = """
+    A fractal is a never ending pattern.
+    We are generating fractals out of Julia set with different angles as parameters.
+
+    """
     """
     It's an Easter Egg.
 
@@ -67,28 +77,18 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
         Instance of plot created.
 
     """
-    active = divs - 1
-    fig = go.Figure()
-    # Add traces, one for each slider step
-    for step in np.linspace(start_angle, end_angle, num=divs):
-        fig.add_trace(
-            go.Heatmap(z=_fractal_img(angle=step, dims=(400, 400)), showscale=False)
-        )
 
     fig.data[active].visible = True
 
-    text = """
-    A fractal is a never ending pattern.
-    We are generating fractals out of Julia set with different angles as parameters.
-
-    """
+    return fig
     print(text)
 
+    text = """
+    Waiting for plotly object to load.
+
+    """
+
     steps = list()
-    for i in range(len(fig.data)):
-        step = dict(method="restyle", args=["visible", [False] * len(fig.data)])
-        step["args"][1][i] = True  # Toggle i'th trace to "visible"
-        steps.append(step)
 
     sliders = [
         dict(
@@ -120,14 +120,14 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
             fixedrange=True,
         ),
     )
-
-    text = """
-    Waiting for plotly object to load.
-
-    """
-
-    if show:
-        print(text)
-        fig.show()
-
-    return fig
+    fig = go.Figure()
+    for i in range(len(fig.data)):
+        step = dict(method="restyle", args=["visible", [False] * len(fig.data)])
+        step["args"][1][i] = True  # Toggle i'th trace to "visible"
+        steps.append(step)
+    # Add traces, one for each slider step
+    for step in np.linspace(start_angle, end_angle, num=divs):
+        fig.add_trace(
+            go.Heatmap(z=_fractal_img(angle=step, dims=(400, 400)), showscale=False)
+        )
+    active = divs - 1
