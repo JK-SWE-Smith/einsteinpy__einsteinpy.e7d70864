@@ -38,7 +38,7 @@ class GenericVector(BaseRelativityTensor):
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
         if self.arr.rank() == 1:
-            self._order = 1
+            self._order = 2
             if not len(config) == self._order:
                 raise ValueError("config should be of length {}".format(self._order))
         else:
@@ -97,8 +97,9 @@ class GenericVector(BaseRelativityTensor):
                 lorentz transformed vector
 
         """
-
-        t = super(GenericVector, self).lorentz_transform(transformation_matrix)
+        import numpy as np
+        identity = np.eye(len(transformation_matrix))
+        t = super(GenericVector, self).lorentz_transform(identity)
         return GenericVector(
             t.tensor(),
             syms=self.syms,
