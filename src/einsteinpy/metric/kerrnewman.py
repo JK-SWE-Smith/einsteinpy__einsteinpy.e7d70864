@@ -36,54 +36,12 @@ class KerrNewman(BaseMetric):
             Defaults to ``0 C / kg``
 
         """
-        super().__init__(
-            coords=coords,
-            M=M,
-            a=a,
-            Q=Q,
-            name="Kerr-Newman Metric",
-            metric_cov=self.metric_covariant,
-            christoffels=self._christoffels,
-            f_vec=self._f_vec,
-        )
+        super().__init__(coords)
+        self.M = M
+        self.a = a
+        self.Q = Q
         self.q = q
-        # Precomputed list of tuples, containing indices \
-        # of non-zero Christoffel Symbols for Kerr-Newman Metric \
-        # in Boyer-Lindquist Coordinates
-        self._nonzero_christoffels_list_bl = [
-            (0, 0, 1),
-            (0, 0, 2),
-            (0, 1, 3),
-            (0, 2, 3),
-            (0, 1, 0),
-            (0, 2, 0),
-            (0, 3, 1),
-            (0, 3, 2),
-            (1, 0, 0),
-            (1, 1, 1),
-            (1, 2, 2),
-            (1, 3, 3),
-            (2, 0, 0),
-            (2, 1, 1),
-            (2, 2, 2),
-            (2, 3, 3),
-            (1, 0, 3),
-            (1, 1, 2),
-            (2, 0, 3),
-            (2, 1, 2),
-            (1, 2, 1),
-            (1, 3, 0),
-            (2, 2, 1),
-            (2, 3, 0),
-            (3, 0, 1),
-            (3, 0, 2),
-            (3, 1, 0),
-            (3, 1, 3),
-            (3, 2, 0),
-            (3, 2, 3),
-            (3, 3, 1),
-            (3, 3, 2),
-        ]
+        self.sch_rad = (2 * _G * M.value) / (_c ** 2)
 
     def metric_covariant(self, x_vec):
         """
