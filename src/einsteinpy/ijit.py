@@ -16,7 +16,7 @@ def ijit(first=None, *args, **kwargs):
     def _jit(f):
         return f
 
-    if inspect.isfunction(first):
+    if inspect.isfunction(first) or first is None:
         return first
 
     return _jit
