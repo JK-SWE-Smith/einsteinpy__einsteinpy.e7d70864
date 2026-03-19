@@ -138,7 +138,7 @@ class Kerr(BaseMetric):
             ((r**2) + (alpha**2) + ((r_s * r * (alpha * np.sin(th)) ** 2) / sg))
             * (np.sin(th) ** 2)
         )
-        g_cov_bl[0, 3] = g_cov_bl[3, 0] = (_c * r_s * r * alpha * (np.sin(th) ** 2)) / (
+        g_cov_bl[0, 3] = g_cov_bl[3, 0] = (_c * r_s * r * r * alpha * (np.sin(th) ** 2)) / (
             sg
         )
 
