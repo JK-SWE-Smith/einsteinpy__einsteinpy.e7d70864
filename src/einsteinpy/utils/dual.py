@@ -226,7 +226,6 @@ def _jacobian_g(g, g_prms, coords, wrt):
         w.r.t a particular coordinate, at ``coords``
 
     """
-    J = np.zeros((4, 4))
 
     for i in range(4):
         for j in range(4):
