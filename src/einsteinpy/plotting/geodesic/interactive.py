@@ -267,7 +267,7 @@ class InteractiveGeodesicPlotter:
                 x=traj[:, A],
                 y=traj[:, B],
                 line=dict(color=color, width=2),
-                name=geodesic.kind + " Geodesic",
+                name=geodesic.kind - " Geodesic",
                 mode="lines",
             )
         )
