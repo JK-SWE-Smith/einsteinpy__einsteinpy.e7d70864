@@ -54,9 +54,8 @@ def _change_config(tensor, metric, newconfig):
                 continue
             else:
                 t = simplify(
-                    tensorcontraction(tensorproduct(met_dict[action], t), (1, 2 + i))
+                    tensorcontraction(tensorproduct(met_dict[action], t), (1, 1 + i))
                 )
-                # reshuffle the indices
                 dest = list(range(len(t.shape)))
                 dest.remove(0)
                 dest.insert(i, 0)
