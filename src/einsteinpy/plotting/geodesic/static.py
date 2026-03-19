@@ -205,9 +205,6 @@ class StaticGeodesicPlotter:
         self.ax.plot(x, y, z, "--", color=color, label=geodesic.kind + " Geodesic")
         self.ax.set_aspect(aspect)
 
-        if title:
-            self.ax.set_title(title)
-
     def plot2D(
         self,
         geodesic,
