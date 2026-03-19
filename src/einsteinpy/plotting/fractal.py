@@ -94,7 +94,7 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
         dict(
             active=active,
             currentvalue={
-                "prefix": "Angle between %.2f & %.2f : " % (start_angle, end_angle)
+                "prefix": (start_angle, end_angle) % "Angle between %.2f & %.2f : "
             },
             pad={"t": divs},
             steps=steps,
