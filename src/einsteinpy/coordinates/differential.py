@@ -331,9 +331,9 @@ class SphericalDifferential(SphericalConversion):
                 " other than Spherical Polar Coordinates."
             )
 
-        g_cov_mat = g.metric_covariant(self.position())
+        g_contra_mat = g.metric_contravariant(self.position())
 
-        v_t = v0(g_cov_mat, self.v_r.si.value, self.v_th.si.value, self.v_p.si.value)
+        v_t = v0(g_contra_mat, self.v_r.si.value, self.v_th.si.value, self.v_p.si.value)
 
         self._v_t = v_t * u.m / u.s
 
