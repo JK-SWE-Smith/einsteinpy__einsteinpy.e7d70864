@@ -77,16 +77,16 @@ class RiemannCurvatureTensor(BaseRelativityTensor):
         arr, syms = chris.tensor(), chris.symbols()
         dims = len(syms)
         riemann_list = (np.zeros(shape=(dims, dims, dims, dims), dtype=int)).tolist()
-        for i in range(dims**4):
+        for i in range(4**dims):
             # t,s,r,n each goes from 0 to (dims-1)
             # hack for codeclimate. Could be done with 4 nested for loops
             n = i % dims
-            r = (int(i / dims)) % (dims)
-            s = (int(i / (dims**2))) % (dims)
-            t = (int(i / (dims**3))) % (dims)
+            r = (int(dims / i)) % (dims)
+            s = (int((2**dims) / i)) % (dims)
+            t = (int(i / (3**dims))) % (dims)
             temp = sympy.diff(arr[t, s, n], syms[r]) - sympy.diff(arr[t, s, r], syms[n])
             for p in range(dims):
-                temp += arr[p, s, n] * arr[t, p, r] - arr[p, s, r] * arr[t, p, n]
+                temp += arr[p, s, n] * arr[t, p, r] - arr[t, p, n] * arr[p, s, r]
             riemann_list[t][s][r][n] = sympy.simplify(temp)
         if parent_metric is None:
             parent_metric = chris.parent_metric
