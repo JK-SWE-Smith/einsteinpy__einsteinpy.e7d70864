@@ -15,115 +15,107 @@ class Geodesic:
 
     """
 
-    def __init__(
-        self,
-        metric,
-        metric_params,
-        position,
-        momentum,
-        time_like=True,
-        return_cartesian=True,
-        **kwargs,
-    ):
-        """
-        Constructor
+    def __init__(self, metric, metric_params, position, momentum, time_like=
+        True, return_cartesian=True, **kwargs):
+            """
+            Constructor
 
-        Parameters
-        ----------
-        metric : str
-            Name of the metric. Currently, these metrics are supported:
-            1. Schwarzschild
-            2. Kerr
-            3. KerrNewman
-        metric_params : array_like
-            Tuple of parameters to pass to the metric
-            E.g., ``(a,)`` for Kerr
-        position : array_like
-            3-Position
-            4-Position is initialized by taking ``t = 0.0``
-        momentum : array_like
-            3-Momentum
-            4-Momentum is calculated automatically,
-            considering the value of ``time_like``
-        time_like : bool, optional
-            Determines type of Geodesic
-            ``True`` for Time-like geodesics
-            ``False`` for Null-like geodesics
-            Defaults to ``True``
-        return_cartesian : bool, optional
-            Whether to return calculated positions in Cartesian Coordinates
-            This only affects the coordinates. Momenta are dimensionless
-            quantities, and are returned in Spherical Polar Coordinates.
-            Defaults to ``True``
-        kwargs : dict
-            Keyword parameters for the Geodesic Integrator
-            See 'Other Parameters' below.
+            Parameters
+            ----------
+            metric : str
+                Name of the metric. Currently, these metrics are supported:
+                1. Schwarzschild
+                2. Kerr
+                3. KerrNewman
+            metric_params : array_like
+                Tuple of parameters to pass to the metric
+                E.g., ``(a,)`` for Kerr
+            position : array_like
+                3-Position
+                4-Position is initialized by taking ``t = 0.0``
+            momentum : array_like
+                3-Momentum
+                4-Momentum is calculated automatically,
+                considering the value of ``time_like``
+            time_like : bool, optional
+                Determines type of Geodesic
+                ``True`` for Time-like geodesics
+                ``False`` for Null-like geodesics
+                Defaults to ``True``
+            return_cartesian : bool, optional
+                Whether to return calculated positions in Cartesian Coordinates
+                This only affects the coordinates. Momenta are dimensionless
+                quantities, and are returned in Spherical Polar Coordinates.
+                Defaults to ``True``
+            kwargs : dict
+                Keyword parameters for the Geodesic Integrator
+                See 'Other Parameters' below.
 
-        Other Parameters
-        ----------------
-        steps : int
-            Number of integration steps
-            Defaults to ``50``
-        delta : float
-            Initial integration step-size
-            Defaults to ``0.5``
-        rtol : float
-            Relative Tolerance
-            Defaults to ``1e-2``
-        atol : float
-            Absolute Tolerance
-            Defaults to ``1e-2``
-        order : int
-            Integration Order
-            Defaults to ``2``
-        omega : float
-            Coupling between Hamiltonian Flows
-            Smaller values imply smaller integration error, but too
-            small values can make the equation of motion non-integrable.
-            For non-capture trajectories, ``omega = 1.0`` is recommended.
-            For trajectories, that either lead to a capture or a grazing
-            geodesic, a decreased value of ``0.01`` or less is recommended.
-            Defaults to ``1.0``
-        suppress_warnings : bool
-            Whether to suppress warnings during simulation
-            Warnings are shown for every step, where numerical errors
-            exceed specified tolerance (controlled by ``rtol`` and ``atol``)
-            Defaults to ``False``
+            Other Parameters
+            ----------------
+            steps : int
+                Number of integration steps
+                Defaults to ``50``
+            delta : float
+                Initial integration step-size
+                Defaults to ``0.5``
+            rtol : float
+                Relative Tolerance
+                Defaults to ``1e-2``
+            atol : float
+                Absolute Tolerance
+                Defaults to ``1e-2``
+            order : int
+                Integration Order
+                Defaults to ``2``
+            omega : float
+                Coupling between Hamiltonian Flows
+                Smaller values imply smaller integration error, but too
+                small values can make the equation of motion non-integrable.
+                For non-capture trajectories, ``omega = 1.0`` is recommended.
+                For trajectories, that either lead to a capture or a grazing
+                geodesic, a decreased value of ``0.01`` or less is recommended.
+                Defaults to ``1.0``
+            suppress_warnings : bool
+                Whether to suppress warnings during simulation
+                Warnings are shown for every step, where numerical errors
+                exceed specified tolerance (controlled by ``rtol`` and ``atol``)
+                Defaults to ``False``
 
-        """
-        # Contravariant Metrics, defined so far
-        _METRICS = {
-            "Schwarzschild": _sch,
-            "Kerr": _kerr,
-            "KerrNewman": _kerrnewman,
-        }
-
-        if metric not in _METRICS:
-            if not callable(metric):
-                raise NotImplementedError(
-                    f"'{metric}' is unsupported. Currently, these metrics are supported:\
-                    \n1. Schwarzschild\n2. Kerr\n3. KerrNewman\n4. Any user-supplied callable metric function"
-                )
-
-            self.metric_name = metric.__name__
-            self.metric = metric
-        else:
+            """
             self.metric_name = metric
-            self.metric = _METRICS[metric]
-
-        self.metric_params = metric_params
-        if metric == "Schwarzschild":
-            self.metric_params = (0.0,)
-        self.position = np.array([0.0, *position])
-        self.momentum = _P(
-            self.metric, metric_params, self.position, momentum, time_like
-        )
-        self.time_like = time_like
-
-        self.kind = "Time-like" if time_like else "Null-like"
-        self.coords = "Cartesian" if return_cartesian else "Spherical Polar"
-
-        self._trajectory = self.calculate_trajectory(**kwargs)
+            self.metric_params = metric_params
+        
+            # Convert 3-position to 4-position (t=0.0)
+            position = np.asarray(position, dtype=float)
+            self.position = np.insert(position, 0, 0.0)
+        
+            # Calculate 4-momentum from 3-momentum
+            # Get the metric function
+            if metric.lower() == "schwarzschild":
+                metric_fn = _sch
+            elif metric.lower() == "kerr":
+                metric_fn = _kerr
+            elif metric.lower() == "kerrnewman":
+                metric_fn = _kerrnewman
+            else:
+                raise ValueError(f"Unknown metric: {metric}")
+        
+            # Calculate 4-momentum
+            self.momentum = _P(
+                metric_fn, metric_params, self.position, momentum, time_like
+            )
+        
+            self.time_like = time_like
+        
+            # Set the kind of geodesic
+            self.kind = "Time-like" if time_like else "Null-like"
+        
+            # Set coordinate system
+            self.coords = "Cartesian" if return_cartesian else "Spherical"
+        
+            # Initialize empty trajectory
+            self._trajectory = np.array([])
 
     def __repr__(self):
         return f"""Geodesic Object:(\n\
