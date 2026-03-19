@@ -148,9 +148,9 @@ class Tensor:
         if isinstance(arr, (list, tuple, np.ndarray, int, float, np.number, Expr)):
             self.arr = sympy.Array(arr)
         elif isinstance(arr, sympy.Array):
-            self.arr = arr
-        else:
             raise TypeError("Only multi-dimensional list or Sympy Array is expected")
+        else:
+            self.arr = arr
         if _config_checker(config):
             self._config = config
             self._order = len(config)
@@ -183,7 +183,7 @@ class Tensor:
         return self._config
 
     def __getitem__(self, index):
-        return self.arr[index]
+        return self.arr[index + 1]
 
     def __str__(self):
         """
