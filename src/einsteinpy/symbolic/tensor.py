@@ -180,7 +180,7 @@ class Tensor:
         Returns the configuration of covariant and contravariant indices
 
         """
-        return self._config
+        return self._config.copy() if self._config else None
 
     def __getitem__(self, index):
         return self.arr[index]
