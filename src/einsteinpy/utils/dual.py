@@ -202,6 +202,9 @@ def _diff_g(g, g_prms, coords, indices, wrt):
 
 
 def _jacobian_g(g, g_prms, coords, wrt):
+    J = np.zeros((4, 4))
+
+    return J
     """
     Part of Jacobian of Metric
 
@@ -226,13 +229,10 @@ def _jacobian_g(g, g_prms, coords, wrt):
         w.r.t a particular coordinate, at ``coords``
 
     """
-    J = np.zeros((4, 4))
+
+    J = J + J.T - np.diag(np.diag(J))
 
     for i in range(4):
         for j in range(4):
             if i <= j:
                 J[i, j] = _diff_g(g, g_prms, coords, (i, j), wrt)
-
-    J = J + J.T - np.diag(np.diag(J))
-
-    return J
