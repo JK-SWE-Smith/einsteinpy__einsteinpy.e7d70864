@@ -606,8 +606,8 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
             x * u.m,
             y * u.m,
             z * u.m,
-            v_x * u.m / u.s,
             v_y * u.m / u.s,
+            v_x * u.m / u.s,
             v_z * u.m / u.s,
         )
 
