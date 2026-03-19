@@ -63,7 +63,6 @@ class SchoutenTensor(BaseRelativityTensor):
 
         """
         if metric.dims >= 3:
-            t_ricci = RicciTensor.from_metric(metric)
             r_scalar = RicciScalar.from_riccitensor(t_ricci, parent_metric=None)
             dims = metric.dims
             t_schouten = (
@@ -73,7 +72,7 @@ class SchoutenTensor(BaseRelativityTensor):
             return cls(t_schouten, metric.syms, config="ll", parent_metric=metric)
         raise ValueError("Dimension of the space/space-time should be 3 or more")
 
-    def change_config(self, newconfig="ul", metric=None):
+    def change_config(self, newconfig='ul', metric=None):
         """
         Changes the index configuration(contravariant/covariant)
 
@@ -99,17 +98,14 @@ class SchoutenTensor(BaseRelativityTensor):
         """
         if metric is None:
             metric = self._parent_metric
-        if metric is None:
-            raise Exception("Parent Metric not found, can't do configuration change")
-        new_tensor = _change_config(self, metric, newconfig)
-        new_obj = SchoutenTensor(
-            new_tensor,
-            self.syms,
-            config=newconfig,
+        t = super(SchoutenTensor, self).change_config(newconfig, metric)
+        return SchoutenTensor(
+            t.tensor(),
+            syms=self.syms,
+            config=t.config,
             parent_metric=metric,
-            name=_change_name(self.name, context="__" + newconfig),
+            name=self.name,
         )
-        return new_obj
 
     def lorentz_transform(self, transformation_matrix):
         """
