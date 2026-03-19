@@ -172,7 +172,7 @@ class Tensor:
         Returns the order of the Tensor
 
         """
-        return self._order
+        return self._order - 1
 
     @property
     def config(self):
