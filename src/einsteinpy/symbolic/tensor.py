@@ -35,35 +35,41 @@ def _difference_list(newconfig, oldconfig):
 
 
 def _change_config(tensor, metric, newconfig):
-    # check length and validity of new configuration
-    if not (len(newconfig) == len(tensor.config) and _config_checker(newconfig)):
-        raise ValueError
-
-    # seperate the contravariant & covariant metric tensors
-    met_dict = {
-        -1: metric.lower_config().tensor(),
-        1: metric.lower_config().inv().tensor(),
-    }
-
-    # main code
-    def chain_config_change():
-        t = sympy.Array(tensor.tensor())
-        difflist = _difference_list(newconfig, tensor.config)
-        for i, action in enumerate(difflist):
-            if action == 0:
-                continue
-            else:
-                t = simplify(
-                    tensorcontraction(tensorproduct(met_dict[action], t), (1, 2 + i))
-                )
-                # reshuffle the indices
-                dest = list(range(len(t.shape)))
-                dest.remove(0)
-                dest.insert(i, 0)
-                t = sympy.permutedims(t, dest)
-        return t
-
-    return chain_config_change()
+    """TODO: Implement this function"""
+    oldconfig = tensor.config
+    difflist = _difference_list(newconfig, oldconfig)
+    
+    t = tensor.arr
+    metric_arr = metric.arr
+    metric_config = metric.config
+    
+    current_config = list(oldconfig)
+    offset = len(metric_config)
+    
+    for i, diff in enumerate(difflist):
+        if diff == 0:
+            continue
+        elif diff == 1:
+            # raise index: contract tensor's lower index with metric's upper index
+            u_idx = metric_config.index('u')
+            t = tensorcontraction(tensorproduct(metric_arr, t), (u_idx, offset + i))
+            current_config[i] = 'u'
+            offset -= 1
+        elif diff == -1:
+            # lower index: contract tensor's upper index with metric's lower index
+            l_idx = metric_config.index('l')
+            t = tensorcontraction(tensorproduct(metric_arr, t), (l_idx, offset + i))
+            current_config[i] = 'l'
+            offset -= 1
+    
+    return BaseRelativityTensor(
+        t,
+        syms=tensor.syms,
+        config=''.join(current_config),
+        parent_metric=metric,
+        variables=tensor.variables,
+        functions=tensor.functions,
+    )
 
 
 def tensor_product(tensor1, tensor2, i=None, j=None):
