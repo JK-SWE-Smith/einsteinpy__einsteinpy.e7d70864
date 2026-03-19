@@ -111,7 +111,7 @@ class BaseMetric:
             Mass: ({self.M}),\n\
             Spin parameter: ({self.a}),\n\
             Charge: ({self.Q}),\n\
-            Schwarzschild Radius: ({self.sch_rad})\n)"
+            Schwarzschild Radius: ({self.schwarzschild_radius})\n)"
 
     def __repr__(self):
         return f"(\n\
