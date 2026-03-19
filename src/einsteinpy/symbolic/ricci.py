@@ -8,12 +8,13 @@ from einsteinpy.symbolic.riemann import RiemannCurvatureTensor
 from einsteinpy.symbolic.tensor import BaseRelativityTensor, _change_config
 
 
-class RicciTensor(BaseRelativityTensor):
+class RicciTensor():
     """
     Class for defining Ricci Tensor
     """
 
-    def __init__(self, arr, syms, config="ll", parent_metric=None, name="RicciTensor"):
+    def __init__(self, arr, syms, config='ll', parent_metric=None, name=
+        'RicciTensor'):
         """
         Constructor and Initializer
 
@@ -41,12 +42,19 @@ class RicciTensor(BaseRelativityTensor):
             config has more or less than 2 indices
 
         """
+        if not isinstance(arr, (list, sympy.tensor.array.dense_ndim_array.ImmutableDenseNDimArray, sympy.tensor.array.NDimArray)):
+            raise TypeError("arr must be a list or sympy Array")
+        if not isinstance(syms, (list, tuple)):
+            raise TypeError("syms must be a list or tuple")
+        if len(config) != 2:
+            raise ValueError("config must have exactly 2 indices")
         super(RicciTensor, self).__init__(
-            arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
+            arr=arr,
+            syms=syms,
+            config=config,
+            parent_metric=parent_metric,
+            name=name,
         )
-        self._order = 2
-        if not len(config) == self._order:
-            raise ValueError("config should be of length {}".format(self._order))
 
     @classmethod
     def from_riemann(cls, riemann, parent_metric=None):
@@ -63,16 +71,13 @@ class RicciTensor(BaseRelativityTensor):
             Defaults to None.
 
         """
-        if not riemann.config == "ulll":
-            riemann = riemann.change_config(newconfig="ulll", metric=parent_metric)
+        riemann_arr = riemann.tensor()
+        ricci_arr = tensorcontraction(riemann_arr, (0, 2))
+        ricci_arr = simplify_sympy_array(ricci_arr)
+        syms = riemann.syms
         if parent_metric is None:
             parent_metric = riemann.parent_metric
-        return cls(
-            simplify_sympy_array(sympy.tensorcontraction(riemann.tensor(), (0, 2))),
-            riemann.syms,
-            config="ll",
-            parent_metric=parent_metric,
-        )
+        return cls(ricci_arr, syms, config='ll', parent_metric=parent_metric, name='RicciTensor')
 
     @classmethod
     def from_christoffels(cls, chris, parent_metric=None):
@@ -89,10 +94,8 @@ class RicciTensor(BaseRelativityTensor):
             Defaults to None.
 
         """
-        rt = RiemannCurvatureTensor.from_christoffels(
-            chris, parent_metric=parent_metric
-        )
-        return cls.from_riemann(rt)
+        riemann = RiemannCurvatureTensor.from_christoffels(chris, parent_metric=parent_metric)
+        return cls.from_riemann(riemann, parent_metric=parent_metric)
 
     @classmethod
     def from_metric(cls, metric):
@@ -105,10 +108,10 @@ class RicciTensor(BaseRelativityTensor):
             Metric Tensor
 
         """
-        ch = ChristoffelSymbols.from_metric(metric)
-        return cls.from_christoffels(ch, parent_metric=None)
+        chris = ChristoffelSymbols.from_metric(metric)
+        return cls.from_christoffels(chris)
 
-    def change_config(self, newconfig="ul", metric=None):
+    def change_config(self, newconfig='ul', metric=None):
         """
         Changes the index configuration(contravariant/covariant)
 
@@ -133,18 +136,11 @@ class RicciTensor(BaseRelativityTensor):
 
         """
         if metric is None:
-            metric = self._parent_metric
+            metric = self.parent_metric
         if metric is None:
-            raise Exception("Parent Metric not found, can't do configuration change")
-        new_tensor = _change_config(self, metric, newconfig)
-        new_obj = RicciTensor(
-            new_tensor,
-            self.syms,
-            config=newconfig,
-            parent_metric=metric,
-            name=_change_name(self.name, context="__" + newconfig),
-        )
-        return new_obj
+            raise Exception("Parent metric not found")
+        new_arr = _change_config(self, newconfig, metric)
+        return self.__class__(new_arr, self.syms, config=newconfig, parent_metric=metric, name=self.name)
 
     def lorentz_transform(self, transformation_matrix):
         """
@@ -161,14 +157,13 @@ class RicciTensor(BaseRelativityTensor):
                 lorentz transformed tensor
 
         """
-        t = super(RicciTensor, self).lorentz_transform(transformation_matrix)
-        return RicciTensor(
-            t.tensor(),
-            syms=self.syms,
-            config=self._config,
-            parent_metric=None,
-            name=_change_name(self.name, context="__lt"),
-        )
+        if not isinstance(transformation_matrix, sympy.tensor.array.Array):
+            transformation_matrix = sympy.Array(transformation_matrix)
+        R = self.tensor()
+        temp = tensorproduct(transformation_matrix, R, (1, 0))
+        new_arr = tensorproduct(temp, transformation_matrix, (1, 1))
+        new_arr = simplify_sympy_array(new_arr)
+        return self.__class__(new_arr, self.syms, config=self.config, parent_metric=None, name=self.name)
 
 
 class RicciScalar(BaseRelativityTensor):
