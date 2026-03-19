@@ -412,10 +412,7 @@ class BaseRelativityTensor(Tensor):
         """
 
         if len(args) == 0:
-            numeric_arr = sympy.lambdify(
-                [*self.syms, *self.variables], self.arr, modules="numpy"
-            )
-            arg_list = (*self.syms, *self.variables)
+            pass
         else:
             numeric_arr = sympy.lambdify(args, self.arr, modules="numpy")
             arg_list = tuple(args)
