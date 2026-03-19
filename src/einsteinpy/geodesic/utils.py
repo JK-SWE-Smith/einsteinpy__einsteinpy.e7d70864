@@ -49,7 +49,7 @@ def _P(g, g_prms, q, p, time_like=True):
         + int(time_like)
     )
 
-    P[0] = (-B + np.sqrt(B**2 - 4 * A * C)) / (2 * A)
+    P[0] = (B + np.sqrt(B**2 - 4 * A * C)) / (2 * A)
 
     return P
 
