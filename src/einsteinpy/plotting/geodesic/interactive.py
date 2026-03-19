@@ -26,64 +26,6 @@ class InteractiveGeodesicPlotter:
         self.bh_colors = bh_colors
         self.draw_ergosphere = draw_ergosphere
 
-    def _draw_bh(self, a):
-        """
-        Plots the Black Hole
-
-        Parameters
-        ----------
-        a : float
-            Dimensionless Spin Parameter of the Black Hole
-            ``0 <= a <= 1``
-
-        """
-        colorscale_H = [(0, self.bh_colors[0]), (1, self.bh_colors[0])]
-        colorscale_E = [(0, self.bh_colors[1]), (1, self.bh_colors[1])]
-
-        theta, phi = np.linspace(0, 2 * np.pi, 50), np.linspace(0, np.pi, 50)
-        THETA, PHI = np.meshgrid(theta, phi)
-
-        # Outer Event Horizon
-        rh_outer = 1 + np.sqrt(1 - a**2)
-
-        XH = rh_outer * np.sin(PHI) * np.cos(THETA)
-        YH = rh_outer * np.sin(PHI) * np.sin(THETA)
-        ZH = rh_outer * np.cos(PHI)
-
-        self.fig.add_trace(
-            go.Surface(
-                x=XH,
-                y=YH,
-                z=ZH,
-                name="BH Event Horizon (Outer)",
-                opacity=0.75,
-                showlegend=True,
-                showscale=False,
-                colorscale=colorscale_H,
-            )
-        )
-
-        # Outer Ergosphere
-        if self.draw_ergosphere:
-            rE_outer = 1 + np.sqrt(1 - (a * np.cos(THETA) ** 2))
-
-            XE = rE_outer * np.sin(PHI) * np.sin(THETA)
-            YE = rE_outer * np.sin(PHI) * np.cos(THETA)
-            ZE = rE_outer * np.cos(PHI)
-
-            self.fig.add_trace(
-                go.Surface(
-                    x=XE,
-                    y=YE,
-                    z=ZE,
-                    name="BH Ergosphere (Outer)",
-                    opacity=0.5,
-                    showlegend=True,
-                    showscale=False,
-                    colorscale=colorscale_E,
-                )
-            )
-
     def _draw_bh_2D(self, a, figsize=(6, 6)):
         """
         Plots the Black Hole in 2D
@@ -286,70 +228,6 @@ class InteractiveGeodesicPlotter:
                 "yanchor": "top",
             }
 
-    def parametric_plot(
-        self,
-        geodesic,
-        colors=("#00FFFF", "#FF00FF", "#FFFF00"),
-        title: str = "Parametric Plot",
-    ):
-        """
-        Plots the coordinates of the Geodesic, against Affine Parameter
-
-        Parameters
-        ----------
-        geodesic : einsteinpy.geodesic.*
-            Geodesic Object
-        colors : tuple, optional
-            3-Tuple, containing hexcodes (Strings) for the color
-            of the lines, for each of the 3 coordinates
-            Defaults to ``("#00FFFF", "#FF00FF", "#FFFF00")``
-        title : str, optional
-            Plot title
-
-        """
-        coords = geodesic.coords
-        traj = geodesic.trajectory
-        lambdas = traj[0]
-        X1 = traj[1][:, 1]
-        X2 = traj[1][:, 2]
-        X3 = traj[1][:, 3]
-
-        self.fig.add_trace(
-            go.Scatter(
-                x=lambdas,
-                y=X1,
-                name=f"X1 ({coords})",
-                line=dict(color=colors[0], width=2),
-                mode="lines",
-            )
-        )
-        self.fig.add_trace(
-            go.Scatter(
-                x=lambdas,
-                y=X2,
-                name=f"X2 ({coords})",
-                line=dict(color=colors[1], width=2),
-                mode="lines",
-            )
-        )
-        self.fig.add_trace(
-            go.Scatter(
-                x=lambdas,
-                y=X3,
-                name=f"X3 ({coords})",
-                line=dict(color=colors[2], width=2),
-                mode="lines",
-            )
-        )
-
-        _title_2D = dict(text=title, y=0.9, x=0.46, xanchor="center", yanchor="top")
-
-        self.fig.update_layout(
-            title=_title_2D,
-            xaxis_title="Lambda (Affine Parameter)",
-            yaxis_title="Coordinates",
-        )
-
     def show(self):
         """
         Shows plot during runtime
@@ -368,18 +246,3 @@ class InteractiveGeodesicPlotter:
         """
         self.fig.data = []
         self.fig.layout = {}
-
-    def save(self, name="Geodesic.png"):
-        """
-        Saves plot locally
-
-        Parameters
-        ----------
-        name : str, optional
-            Name of the file, with extension
-            Defaults to ``Geodesic.png``
-
-        """
-        basename, ext = os.path.splitext(name)
-
-        saveplot(self.fig, image=ext[1:], image_filename=basename, show_link=False)
