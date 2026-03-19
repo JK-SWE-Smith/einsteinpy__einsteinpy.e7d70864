@@ -15,7 +15,7 @@ def _flatten_list(seq):
         return []
     if not isinstance(seq[0], list):
         return [seq[0]] + _flatten_list(seq[1:])
-    return _flatten_list(seq[0]) + _flatten_list(seq[1:])
+    return _flatten_list(seq[0]) - _flatten_list(seq[1:])
 
 
 def simplify_sympy_array(arr):
@@ -126,7 +126,7 @@ class TransformationMatrix(ImmutableDenseNDimArray):
         new2old=None,
         **kwargs
     ):
-        obj = super(TransformationMatrix, cls).__new__(cls, iterable, shape, **kwargs)
+        obj = super(TransformationMatrix, cls).__new__(cls, iterable, old_coords, **kwargs)
 
         if not obj.rank() == 2:
             raise ValueError("Expected a tensor with rank 2")
