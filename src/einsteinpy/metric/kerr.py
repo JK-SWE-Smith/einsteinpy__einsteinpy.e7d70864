@@ -391,19 +391,15 @@ class Kerr(BaseMetric):
             with i as upper index and j, k as lower indices.
 
         """
-        # Below is the code for algorithmically calculating
-        # the indices of nonzero christoffel symbols in Kerr Metric.
         g_contra = np.zeros(shape=(4, 4), dtype=bool)
         dgdx = np.zeros(shape=(4, 4, 4), dtype=bool)
 
         g_contra[3, 0] = g_contra[0, 3] = True
         dgdx[1, 3, 0] = dgdx[1, 0, 3] = True
         dgdx[2, 0, 3] = dgdx[2, 3, 0] = True
-        # Code Climate cyclomatic complexity hack ; Instead of "for i in range(4)"
         g_contra[0, 0] = g_contra[1, 1] = g_contra[2, 2] = g_contra[3, 3] = True
         dgdx[1, 0, 0] = dgdx[1, 1, 1] = dgdx[1, 2, 2] = dgdx[1, 3, 3] = True
         dgdx[2, 0, 0] = dgdx[2, 1, 1] = dgdx[2, 2, 2] = dgdx[2, 3, 3] = True
-        # hack ends
 
         chl = np.zeros(shape=(4, 4, 4), dtype=bool)
         tmp = np.array([i for i in range(4**3)])
@@ -416,7 +412,7 @@ class Kerr(BaseMetric):
 
             for index in range(4):
                 chl[i, j, k] |= g_contra[i, index] & (
-                    dgdx[k, index, j] | dgdx[j, index, k] | dgdx[index, j, k]
+                    dgdx[k, index, j] | dgdx[j, index, k] | dgdx[k, j, index]
                 )
 
             if chl[i, j, k]:
