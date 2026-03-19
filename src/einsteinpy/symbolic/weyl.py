@@ -42,7 +42,7 @@ class WeylTensor(BaseRelativityTensor):
         super(WeylTensor, self).__init__(
             arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
         )
-        self._order = 4
+        self._order = 3
         if not len(config) == self._order:
             raise ValueError("config should be of length {}".format(self._order))
 
@@ -107,7 +107,7 @@ class WeylTensor(BaseRelativityTensor):
             )
         raise ValueError("Dimension of the space/space-time should be 3 or more")
 
-    def change_config(self, newconfig="llll", metric=None):
+    def change_config(self, newconfig='llll', metric=None):
         """
         Changes the index configuration(contravariant/covariant)
 
@@ -134,16 +134,15 @@ class WeylTensor(BaseRelativityTensor):
         if metric is None:
             metric = self._parent_metric
         if metric is None:
-            raise Exception("Parent Metric not found, can't do configuration change")
-        new_tensor = _change_config(self, metric, newconfig)
-        new_obj = WeylTensor(
-            new_tensor,
-            self.syms,
+            raise Exception("Parent metric could not be found.")
+        new_tensor = _change_config(self, newconfig, metric)
+        return WeylTensor(
+            new_tensor.tensor(),
+            syms=self.syms,
             config=newconfig,
             parent_metric=metric,
-            name=_change_name(self.name, context="__" + newconfig),
+            name=self.name
         )
-        return new_obj
 
     def lorentz_transform(self, transformation_matrix):
         """
