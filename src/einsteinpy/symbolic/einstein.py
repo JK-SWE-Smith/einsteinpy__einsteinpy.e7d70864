@@ -93,7 +93,7 @@ class EinsteinTensor(BaseRelativityTensor):
         new_obj = EinsteinTensor(
             new_tensor,
             self.syms,
-            config=newconfig,
+            config=self.config,
             parent_metric=metric,
             name=_change_name(self.name, context="__" + newconfig),
         )
