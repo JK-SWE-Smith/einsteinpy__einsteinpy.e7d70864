@@ -41,7 +41,7 @@ def _fractal_img(
     return A
 
 
-def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
+def fractal(start_angle=np.pi / 3, end_angle=np.pi, divs=12, show=True):
     """
     It's an Easter Egg.
 
@@ -67,67 +67,49 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
         Instance of plot created.
 
     """
-    active = divs - 1
-    fig = go.Figure()
-    # Add traces, one for each slider step
-    for step in np.linspace(start_angle, end_angle, num=divs):
-        fig.add_trace(
-            go.Heatmap(z=_fractal_img(angle=step, dims=(400, 400)), showscale=False)
-        )
-
-    fig.data[active].visible = True
-
-    text = """
-    A fractal is a never ending pattern.
-    We are generating fractals out of Julia set with different angles as parameters.
-
-    """
-    print(text)
-
-    steps = list()
-    for i in range(len(fig.data)):
-        step = dict(method="restyle", args=["visible", [False] * len(fig.data)])
-        step["args"][1][i] = True  # Toggle i'th trace to "visible"
-        steps.append(step)
-
-    sliders = [
-        dict(
-            active=active,
-            currentvalue={
-                "prefix": "Angle between %.2f & %.2f : " % (start_angle, end_angle)
-            },
-            pad={"t": divs},
-            steps=steps,
-        )
-    ]
-
+    # Generate angles
+    angles = np.linspace(start_angle, end_angle, divs)
+    
+    # Generate fractal images for each angle and create frames
+    frames = []
+    for angle in angles:
+        A = _fractal_img(angle=angle)
+        frames.append(go.Frame(data=[go.Heatmap(z=A)], name=str(angle)))
+    
+    # Create the initial figure with the first fractal image
+    A0 = _fractal_img(angle=angles[0])
+    fig = go.Figure(data=[go.Heatmap(z=A0)], frames=frames)
+    
+    # Add slider for navigating between angles
     fig.update_layout(
-        sliders=sliders,
-        width=600,
-        height=600,
-        xaxis=dict(
-            autorange=True,
-            showgrid=False,
-            ticks="",
-            showticklabels=False,
-            fixedrange=True,
-        ),
-        yaxis=dict(
-            autorange=True,
-            showgrid=False,
-            ticks="",
-            showticklabels=False,
-            fixedrange=True,
-        ),
+        sliders=[{
+            'active': 0,
+            'yanchor': 'top',
+            'xanchor': 'left',
+            'currentvalue': {
+                'font': {'size': 20},
+                'prefix': 'Angle: ',
+                'visible': True,
+                'xanchor': 'right'
+            },
+            'transition': {'duration': 300, 'easing': 'cubic-in-out'},
+            'pad': {'b': 10, 't': 50},
+            'len': 0.9,
+            'x': 0.1,
+            'y': 0,
+            'steps': [{
+                'args': [[str(angle)], {
+                    'frame': {'duration': 300, 'redraw': True},
+                    'mode': 'immediate',
+                    'transition': {'duration': 300}
+                }],
+                'label': f'{angle:.4f}',
+                'method': 'animate'
+            } for angle in angles]
+        }]
     )
-
-    text = """
-    Waiting for plotly object to load.
-
-    """
-
+    
     if show:
-        print(text)
         fig.show()
-
+    
     return fig
