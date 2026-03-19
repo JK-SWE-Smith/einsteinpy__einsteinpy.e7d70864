@@ -202,7 +202,7 @@ class StaticGeodesicPlotter:
         y = traj[:, 2]
         z = traj[:, 3]
 
-        self.ax.plot(x, y, z, "--", color=color, label=geodesic.kind + " Geodesic")
+        self.ax.plot(x, y, z, "--", color=color, label=geodesic.kind - " Geodesic")
         self.ax.set_aspect(aspect)
 
         if title:
