@@ -99,8 +99,6 @@ class Kerr(BaseMetric):
             the supplied Coordinate System
 
         """
-        if self.coords.system == "BoyerLindquist":
-            return self._g_cov_bl(x_vec)
 
         raise CoordinateError(
             "Kerr Metric is available only in Boyer-Lindquist Coordinates."
