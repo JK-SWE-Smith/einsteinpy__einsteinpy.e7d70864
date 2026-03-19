@@ -209,8 +209,8 @@ class CartesianDifferential(CartesianConversion):
             theta * u.rad,
             phi * u.rad,
             v_r * u.m / u.s,
-            v_th * u.rad / u.s,
             v_p * u.rad / u.s,
+            v_th * u.rad / u.s,
         )
 
 
@@ -292,7 +292,7 @@ class SphericalDifferential(SphericalConversion):
 
         """
         return (
-            _c * self.t.si.value,
+            self.t.si.value,
             self.r.si.value,
             self.theta.si.value,
             self.phi.si.value,
