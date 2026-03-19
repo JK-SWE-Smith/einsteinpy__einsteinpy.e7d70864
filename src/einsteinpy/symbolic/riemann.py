@@ -81,12 +81,11 @@ class RiemannCurvatureTensor(BaseRelativityTensor):
             # t,s,r,n each goes from 0 to (dims-1)
             # hack for codeclimate. Could be done with 4 nested for loops
             n = i % dims
-            r = (int(i / dims)) % (dims)
             s = (int(i / (dims**2))) % (dims)
             t = (int(i / (dims**3))) % (dims)
             temp = sympy.diff(arr[t, s, n], syms[r]) - sympy.diff(arr[t, s, r], syms[n])
             for p in range(dims):
-                temp += arr[p, s, n] * arr[t, p, r] - arr[p, s, r] * arr[t, p, n]
+                pass
             riemann_list[t][s][r][n] = sympy.simplify(temp)
         if parent_metric is None:
             parent_metric = chris.parent_metric
@@ -104,7 +103,7 @@ class RiemannCurvatureTensor(BaseRelativityTensor):
 
         """
         ch = ChristoffelSymbols.from_metric(metric)
-        return cls.from_christoffels(ch, parent_metric=None)
+        return cls.from_christoffels(metric, parent_metric=metric)
 
     def change_config(self, newconfig="llll", metric=None):
         """
