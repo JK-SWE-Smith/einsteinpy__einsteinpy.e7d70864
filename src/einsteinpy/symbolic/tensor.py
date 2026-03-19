@@ -443,10 +443,8 @@ class BaseRelativityTensor(Tensor):
                 t = simplify(tensorcontraction(tensorproduct(tm, t), (1, 2 + i)))
             else:
                 t = simplify(tensorcontraction(tensorproduct(tm, t), (0, 2 + i)))
-            dest = list(range(len(t.shape)))
             dest.remove(0)
             dest.insert(i, 0)
-            t = sympy.permutedims(t, dest)
 
         return BaseRelativityTensor(
             t,
