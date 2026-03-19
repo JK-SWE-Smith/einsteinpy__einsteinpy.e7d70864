@@ -183,22 +183,23 @@ def _diff_g(g, g_prms, coords, indices, wrt):
 
     """
     if wrt not in [0, 1, 2, 3]:
-        raise ValueError(f"wrt takes values from [0, 1, 2, 3]. Supplied value: {wrt}")
-
+        raise ValueError("wrt must be in [0, 1, 2, 3]")
+    
     if len(indices) != 2:
-        raise ValueError("indices must be a 2-tuple containing indices for the metric.")
-
-    dual_coords = [
-        DualNumber(coords[0], 0.0),
-        DualNumber(coords[1], 0.0),
-        DualNumber(coords[2], 0.0),
-        DualNumber(coords[3], 0.0),
-    ]
-
-    # Coordinate, against which, derivative will be propagated
-    dual_coords[wrt].deriv = 1.0
-
-    return _deriv(lambda q: g(dual_coords, *g_prms)[indices], coords[wrt])
+        raise ValueError("indices must be a 2-tuple")
+    
+    # Create a copy of coords to avoid modifying the original
+    coords_arr = np.array(coords)
+    
+    # Create a function that takes a single argument (the coordinate value)
+    # and returns the metric element at the specified indices
+    def metric_element(x):
+        coords_arr[wrt] = x
+        metric = g(coords_arr, *g_prms)
+        return metric[indices]
+    
+    # Compute and return the derivative
+    return _deriv(metric_element, coords_arr[wrt])
 
 
 def _jacobian_g(g, g_prms, coords, wrt):
