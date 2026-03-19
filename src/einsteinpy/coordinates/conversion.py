@@ -54,8 +54,7 @@ class CartesianConversion:
         -------
         tuple
             4-Tuple, containing ``t, x, y, z`` in SI units
-            or 7-tuple, containing ``t, x, y, z, v_x, v_y, v_z`` \
-            in SI units
+            or 7-tuple, containing ``t, x, y, z, v_x, v_y, v_z``             in SI units
 
         """
         if self._velocities_provided:
@@ -83,8 +82,7 @@ class CartesianConversion:
         Returns
         -------
         tuple
-            4-Tuple or 7-Tuple, containing the components in \
-            Spherical Polar Coordinates
+            4-Tuple or 7-Tuple, containing the components in             Spherical Polar Coordinates
 
         """
         return cartesian_to_spherical_fast(
@@ -111,23 +109,19 @@ class CartesianConversion:
         Other Parameters
         ----------------
         M : float
-            Mass of the gravitating body, \
-            around which, spacetime has been defined
+            Mass of the gravitating body,             around which, spacetime has been defined
         a : float
-            Spin Parameter of the gravitating body, \
-            around which, spacetime has been defined
+            Spin Parameter of the gravitating body,             around which, spacetime has been defined
 
         Returns
         -------
         tuple
-            4-Tuple or 7-Tuple, containing the components in \
-            Boyer-Lindquist Coordinates
+            4-Tuple or 7-Tuple, containing the components in             Boyer-Lindquist Coordinates
 
         Raises
         ------
         KeyError
-            If ``kwargs`` does not contain both ``M`` \
-            and ``a`` as keyword arguments
+            If ``kwargs`` does not contain both ``M``             and ``a`` as keyword arguments
 
         """
         try:
@@ -137,14 +131,13 @@ class CartesianConversion:
                 "Two keyword arguments are expected: Mass, 'M' and Spin Parameter, 'a'."
             )
 
-        alpha = BaseMetric.alpha(M=M, a=a)
-
         return cartesian_to_bl_fast(
             self.t_si,
             self.x_si,
             self.y_si,
             self.z_si,
-            alpha,
+            M,
+            a,
             self.v_x_si,
             self.v_y_si,
             self.v_z_si,
