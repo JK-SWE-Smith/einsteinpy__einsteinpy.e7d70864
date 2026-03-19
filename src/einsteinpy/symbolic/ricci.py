@@ -227,16 +227,25 @@ class RicciScalar(BaseRelativityTensor):
             Defaults to None.
 
         """
-
-        if not riccitensor.config == "ul":
-            riccitensor = riccitensor.change_config(
-                newconfig="ul", metric=parent_metric
-            )
         if parent_metric is None:
             parent_metric = riccitensor.parent_metric
-        ricci_scalar = tensorcontraction(riccitensor.tensor(), (0, 1))
+        if parent_metric is None:
+            raise Exception("Parent Metric not found")
+    
+        # Get inverse metric (contravariant form)
+        inv_metric = parent_metric.inv()
+    
+        # Get the arrays
+        ricci_arr = riccitensor.tensor()
+        inv_metric_arr = inv_metric.tensor()
+    
+        # Compute tensor product and contract over both indices
+        # g^{μν} R_{μν} - contract over indices 0,2 (from product) and 1,3
+        prod = tensorproduct(inv_metric_arr, ricci_arr)
+        result = tensorcontraction(prod, (0, 2))
+    
         return cls(
-            simplify_sympy_array(ricci_scalar),
+            simplify_sympy_array(result),
             riccitensor.syms,
             parent_metric=parent_metric,
         )
