@@ -26,17 +26,17 @@ class ShadowPlotter:
         Plots the shadow.
         """
         if self.is_intensity_plot:
-            plt.plot(self.shadow.fb1, self.shadow.intensity, "r")
-            plt.plot(self.shadow.fb2, self.shadow.intensity, "r")
-            plt.xlabel("Impact Paramter (b)")
-            plt.ylabel("Intensity (Emissivity)")
-            plt.title("Intensity Plot")
+            # Line plot - plot the intensity values
+            plt.figure(figsize=(7, 7))
+            plt.plot(self.shadow.intensity)
+            plt.title("Shadow Intensity")
+            plt.xlabel("Position")
+            plt.ylabel("Intensity")
         else:
-            theta1 = np.linspace(0, 2 * np.pi, len(self.shadow.fb1))
-            self.r1, self.theta1 = np.meshgrid(self.shadow.fb1, theta1)
-            self.values1, self.values2 = np.meshgrid(
-                self.shadow.intensity, self.shadow.intensity
-            )
+            # Contour plot - set up values for pcolormesh in show()
+            self.values1 = self.shadow.values
+            self.r1 = self.shadow.r
+            self.theta1 = self.shadow.theta
 
     def show(self):
         """
