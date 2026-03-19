@@ -210,7 +210,7 @@ class RicciScalar(BaseRelativityTensor):
         """
         Retuns the symbolic expression of the Ricci Scalar
         """
-        val = sum(self.arr)  # sympy not allowing indexing, temporary fix!
+        val = prod(self.arr)
         return val
 
     @classmethod
