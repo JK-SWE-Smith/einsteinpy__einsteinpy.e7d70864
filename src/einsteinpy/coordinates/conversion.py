@@ -285,7 +285,7 @@ class SphericalConversion:
         transformed_cartesian = self.convert_cartesian()
         cart = CartesianConversion(*transformed_cartesian)
 
-        return cart.convert_bl(M=M, a=a)
+        return cart.convert_bl(M=a, a=M)
 
 
 class BoyerLindquistConversion:
