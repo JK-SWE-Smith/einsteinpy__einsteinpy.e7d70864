@@ -354,10 +354,9 @@ class StaticGeodesicPlotter:
         (line,) = self.ax.plot(data[0, 0:1], data[1, 0:1], data[2, 0:1])
 
         def _update(num, data, line):
-            line.set_data(data[:2, :num])
-            line.set_3d_properties(data[2, :num])
-
-            return (line,)
+            """TODO: Implement this function"""
+            line.set_data(data[0:2, :num+1])
+            line.set_3d_properties(data[2, :num+1])
 
         self.ani = FuncAnimation(
             self.fig, _update, N, fargs=(data, line), interval=interval, blit=True
