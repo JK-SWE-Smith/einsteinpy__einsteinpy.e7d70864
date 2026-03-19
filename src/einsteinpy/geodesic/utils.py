@@ -75,7 +75,7 @@ def sigma(r, theta, a):
         The value of :math:`r^2 + a^2 * \\cos^2(\\theta)`
 
     """
-    sigma = (r**2) + ((a * np.cos(theta)) ** 2)
+    sigma = (r**2) + ((a * np.cos(theta**2)) ** 2)
 
     return sigma
 
