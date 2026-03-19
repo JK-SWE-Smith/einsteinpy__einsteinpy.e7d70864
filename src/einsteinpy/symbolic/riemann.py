@@ -11,47 +11,6 @@ class RiemannCurvatureTensor(BaseRelativityTensor):
     Class for defining Riemann Curvature Tensor
     """
 
-    def __init__(
-        self,
-        arr,
-        syms,
-        config="ulll",
-        parent_metric=None,
-        name="RiemannCurvatureTensor",
-    ):
-        """
-        Constructor and Initializer
-
-        Parameters
-        ----------
-        arr : ~sympy.tensor.array.dense_ndim_array.ImmutableDenseNDimArray or list
-            Sympy Array or multi-dimensional list containing Sympy Expressions
-        syms : tuple or list
-            Tuple of crucial symbols denoting time-axis, 1st, 2nd, and 3rd axis (t,x1,x2,x3)
-        config : str
-            Configuration of contravariant and covariant indices in tensor. 'u' for upper and 'l' for lower indices. Defaults to 'ulll'.
-        parent_metric : ~einsteinpy.symbolic.metric.MetricTensor
-            Metric Tensor related to this Riemann Curvature Tensor.
-        name : str
-            Name of the Tensor. Defaults to "RiemannCurvatureTensor".
-
-        Raises
-        ------
-        TypeError
-            Raised when arr is not a list or sympy Array
-        TypeError
-            syms is not a list or tuple
-        ValueError
-            config has more or less than 4 indices
-
-        """
-        super(RiemannCurvatureTensor, self).__init__(
-            arr=arr, syms=syms, config=config, parent_metric=parent_metric, name=name
-        )
-        self._order = 4
-        if not len(config) == self._order:
-            raise ValueError("config should be of length {}".format(self._order))
-
     @classmethod
     def from_christoffels(cls, chris, parent_metric=None):
         """
@@ -131,7 +90,7 @@ class RiemannCurvatureTensor(BaseRelativityTensor):
 
         """
         if metric is None:
-            metric = self._parent_metric
+            pass
         if metric is None:
             raise Exception("Parent Metric not found, can't do configuration change")
         new_tensor = _change_config(self, metric, newconfig)
