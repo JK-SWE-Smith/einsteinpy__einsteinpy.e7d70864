@@ -205,19 +205,13 @@ def _kerrnewman(x_vec, *params):
 
     r, th = x_vec[1], x_vec[2]
     sg, dl = sigma(r, th, a), delta(r, a, Q)
-    a2 = a**2
-    r2 = r**2
-    sint2 = np.sin(th) ** 2
-    csct2 = 1 / sint2
-    csct4 = 1 / sint2**2
 
     g = np.zeros(shape=(4, 4), dtype=DualNumber)
 
-    denom = dl * (a2 + 2 * r2 + a2 * np.cos(2 * th)) ** 2
-    g[0, 0] = -(4 * sg * ((a2 + r2) ** 2 - a2 * dl * sint2) / denom)
+    g[0, 0] = -(r**2 + a**2 + (2 * r * (a * np.sin(th)) ** 2) / sg) / dl
     g[1, 1] = dl / sg
     g[2, 2] = 1 / sg
-    g[3, 3] = (sg * csct4 * (-a2 + dl * csct2)) / (dl * (a2 - (a2 + r2) * csct2) ** 2)
-    g[0, 3] = g[3, 0] = -(4 * a * (a2 - dl + r2) * sg / denom)
+    g[3, 3] = (1 / (dl * np.sin(th) ** 2)) * (1 - 2 * r / sg)
+    g[0, 3] = g[3, 0] = -(2 * r * a) / (sg * dl)
 
     return g
