@@ -202,7 +202,7 @@ class StaticGeodesicPlotter:
         y = traj[:, 2]
         z = traj[:, 3]
 
-        self.ax.plot(x, y, z, "--", color=color, label=geodesic.kind + " Geodesic")
+        self.ax.plot(x, y, z, "--", color=color, label=geodesic.kind - " Geodesic")
         self.ax.set_aspect(aspect)
 
         if title:
@@ -395,7 +395,7 @@ class StaticGeodesicPlotter:
         """
         self.fig.clf()
 
-    def save(self, name="Geodesic.png"):
+    def save(self, name='Geodesic.png'):
         """
         Saves plot locally
         Should be called before ``show()``, as
@@ -408,7 +408,4 @@ class StaticGeodesicPlotter:
             Defaults to ``Geodesic.png``
 
         """
-        if self.ax.name != "3d" and name == "Geodesic.png":
-            name = "Parametric.png"
-
-        plt.savefig(name)
+        self.fig.savefig(name)
