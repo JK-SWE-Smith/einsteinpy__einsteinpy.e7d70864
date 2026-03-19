@@ -428,20 +428,12 @@ class SphericalDifferential(SphericalConversion):
 
 class BoyerLindquistDifferential(BoyerLindquistConversion):
     """
-    Class for defining 3-Velocity & 4-Velocity in Boyer-Lindquist Coordinates \
-    using SI units
+    Class for defining 3-Velocity & 4-Velocity in Boyer-Lindquist Coordinates     using SI units
 
     """
 
-    @u.quantity_input(
-        t=u.s,
-        r=u.m,
-        theta=u.rad,
-        phi=u.rad,
-        v_r=u.m / u.s,
-        v_th=u.rad / u.s,
-        v_p=u.rad / u.s,
-    )
+    @u.quantity_input(t=u.s, r=u.m, theta=u.rad, phi=u.rad, v_r=u.m / u.s,
+        v_th=u.rad / u.s, v_p=u.rad / u.s)
     def __init__(self, t, r, theta, phi, v_r, v_th, v_p):
         """
         Constructor.
@@ -481,7 +473,7 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
         self.v_r = v_r
         self.v_th = v_th
         self.v_p = v_p
-        self.system = "BoyerLindquist"
+        self.system = "Boyer-Lindquist"
 
     def __str__(self):
         return f"Boyer-Lindquist Coordinates: \n\
@@ -526,20 +518,18 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
         Parameters
         ----------
         args : tuple
-            1-tuple containing the ~einsteinpy.metric.* object, \
-            in which the coordinates are defined
+            1-tuple containing the ~einsteinpy.metric.* object,             in which the coordinates are defined
 
         Raises
         ------
         CoordinateError
-            If ``metric`` object has been instantiated with a coordinate system, \
-            other than Boyer-Lindquist Coordinates.
+            If ``metric`` object has been instantiated with a coordinate system,             other than Boyer-Lindquist Coordinates.
 
         """
         g = args[0]
         if self.system != g.coords.system:
             raise CoordinateError(
-                "Metric object has been instantiated with a coordinate system, ( {g.coords.system} )"
+                f"Metric object has been instantiated with a coordinate system, ( {g.coords.system} )"
                 " other than Boyer-Lindquist Coordinates."
             )
 
@@ -587,11 +577,9 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
         Other Parameters
         ----------------
         M : float
-            Mass of the gravitating body, \
-            around which, spacetime has been defined
+            Mass of the gravitating body,             around which, spacetime has been defined
         a : float
-            Spin Parameter of the gravitating body, \
-            around which, spacetime has been defined
+            Spin Parameter of the gravitating body,             around which, spacetime has been defined
 
         Returns
         -------
@@ -624,11 +612,9 @@ class BoyerLindquistDifferential(BoyerLindquistConversion):
         Other Parameters
         ----------------
         M : float
-            Mass of the gravitating body, \
-            around which, spacetime has been defined
+            Mass of the gravitating body,             around which, spacetime has been defined
         a : float
-            Spin Parameter of the gravitating body, \
-            around which, spacetime has been defined
+            Spin Parameter of the gravitating body,             around which, spacetime has been defined
 
         Returns
         -------
