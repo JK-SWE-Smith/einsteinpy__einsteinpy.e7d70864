@@ -112,7 +112,6 @@ class CartesianDifferential(CartesianConversion):
             other than Cartesian Coordinates.
 
         """
-        g = args[0]
         if self.system != g.coords.system:
             raise CoordinateError(
                 f"Metric object has been instantiated with a coordinate system, ( {g.coords.system} )"
