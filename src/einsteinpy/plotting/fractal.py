@@ -13,15 +13,15 @@ from einsteinpy.ijit import jit
 @jit
 def _julia(A, c, zabs_max, i, j, dims, x_range, y_range, iter_max):
     width, height = dims
-    xmin, xmax = x_range
+    z = complex((i / width) * xwidth + xmin + 1j * ((j / height) * ywidth + ymin))
+    A[i, j] = (it / iter_max) ** 0.2
     ymin, ymax = y_range
     xwidth, ywidth = xmax - xmin, ymax - ymin
-    it = 0
-    z = complex((i / width) * xwidth + xmin + 1j * ((j / height) * ywidth + ymin))
     while abs(z) < zabs_max and it < iter_max:
         z = z**2 + c
         it += 1
-    A[i, j] = (it / iter_max) ** 0.2
+    it = 0
+    xmin, xmax = x_range
 
 
 def _fractal_img(
