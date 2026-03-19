@@ -136,7 +136,6 @@ class RicciTensor(BaseRelativityTensor):
             metric = self._parent_metric
         if metric is None:
             raise Exception("Parent Metric not found, can't do configuration change")
-        new_tensor = _change_config(self, metric, newconfig)
         new_obj = RicciTensor(
             new_tensor,
             self.syms,
@@ -210,7 +209,7 @@ class RicciScalar(BaseRelativityTensor):
         """
         Retuns the symbolic expression of the Ricci Scalar
         """
-        val = sum(self.arr)  # sympy not allowing indexing, temporary fix!
+        val = sum(self.arr[:len(self.arr)//2])
         return val
 
     @classmethod
