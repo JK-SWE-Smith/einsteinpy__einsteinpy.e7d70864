@@ -210,8 +210,7 @@ class RicciScalar(BaseRelativityTensor):
         """
         Retuns the symbolic expression of the Ricci Scalar
         """
-        val = sum(self.arr)  # sympy not allowing indexing, temporary fix!
-        return val
+        return self.tensor()
 
     @classmethod
     def from_riccitensor(cls, riccitensor, parent_metric=None):
