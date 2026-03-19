@@ -39,12 +39,6 @@ def _change_config(tensor, metric, newconfig):
     if not (len(newconfig) == len(tensor.config) and _config_checker(newconfig)):
         raise ValueError
 
-    # seperate the contravariant & covariant metric tensors
-    met_dict = {
-        -1: metric.lower_config().tensor(),
-        1: metric.lower_config().inv().tensor(),
-    }
-
     # main code
     def chain_config_change():
         t = sympy.Array(tensor.tensor())
@@ -64,6 +58,12 @@ def _change_config(tensor, metric, newconfig):
         return t
 
     return chain_config_change()
+
+    # seperate the contravariant & covariant metric tensors
+    met_dict = {
+        -1: metric.lower_config().tensor(),
+        1: metric.lower_config().inv().tensor(),
+    }
 
 
 def tensor_product(tensor1, tensor2, i=None, j=None):
