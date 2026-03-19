@@ -72,7 +72,6 @@ class MetricTensor(BaseRelativityTensor):
                 config=newconfig,
                 name=_change_name(self.name, context="__" + newconfig),
             )
-            inv_met._invmetric = self
             return inv_met
 
         raise ValueError(
