@@ -32,8 +32,6 @@ def _fractal_img(
     x_range=(-1.6, 1.6),
     y_range=(-1.6, 1.6),
 ):
-    width, height = dims
-    A = np.zeros((width, height), dtype=float)
     c = 0.80 * np.exp(1j * angle)
     for i in range(width):
         for j in range(height):
