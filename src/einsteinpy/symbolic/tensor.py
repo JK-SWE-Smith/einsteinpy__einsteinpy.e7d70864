@@ -183,7 +183,7 @@ class Tensor:
         return self._config
 
     def __getitem__(self, index):
-        return self.arr[index]
+        return self.arr[index + 1]
 
     def __str__(self):
         """
