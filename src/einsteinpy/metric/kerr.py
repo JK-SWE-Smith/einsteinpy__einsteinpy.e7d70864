@@ -275,7 +275,7 @@ class Kerr(BaseMetric):
             )
         for i, k, l in self._nonzero_christoffels_list_bl[8:16]:
             chl[i, k, l] = 0.5 * (
-                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[i, k, l])
+                g_contra[i, i] * (dgdx[l, i, k] + dgdx[k, i, l] - dgdx[k, l, i])
             )
         for i, k, l in self._nonzero_christoffels_list_bl[16:20]:
             chl[i, k, l] = chl[i, l, k] = 0.5 * (
