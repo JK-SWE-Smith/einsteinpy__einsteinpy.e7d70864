@@ -126,8 +126,4 @@ def fractal(start_angle=(np.pi / 3), end_angle=np.pi, divs=12, show=True):
 
     """
 
-    if show:
-        print(text)
-        fig.show()
-
     return fig
