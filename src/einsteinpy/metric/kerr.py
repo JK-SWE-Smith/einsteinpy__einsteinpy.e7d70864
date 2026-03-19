@@ -181,7 +181,7 @@ class Kerr(BaseMetric):
             tmp = r_s * (sg - r * dsdr) / (sg**2)  # r_s * d (r/sg) / dr
             dgdx[1, 0, 0] = -tmp * _c**2
             dgdx[1, 1, 1] = -(dsdr - (sg * (dddr / dl))) / dl
-            dgdx[1, 2, 2] = -dsdr
+            dgdx[1, 2, 2] = dsdr
             dgdx[1, 3, 3] = (-2 * r + ((alpha * np.sin(th)) ** 2) * tmp) * (
                 np.sin(th) ** 2
             )
@@ -196,7 +196,7 @@ class Kerr(BaseMetric):
             )  # (- _c**2 * r_s * r) * d (1/sg) / dth
             dgdx[2, 0, 0] = tmp
             dgdx[2, 1, 1] = -(dsdth / dl)
-            dgdx[2, 2, 2] = -dsdth
+            dgdx[2, 2, 2] = dsdth
             dgdx[2, 3, 3] = -np.sin(2 * th) * ((r**2) + (alpha**2)) - (
                 r_s * r * alpha**2
             ) * ((np.sin(th) / sg) ** 2) * (
