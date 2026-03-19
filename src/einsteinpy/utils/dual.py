@@ -72,12 +72,12 @@ class DualNumber:
 
     def __truediv__(self, other):
         if isinstance(other, DualNumber):
-            if self.val == 0 and other.val == 0:
-                return DualNumber(self.deriv / other.deriv, 0.0)
+            if other.val == 0 and self.val == 0:
+                return DualNumber(other.deriv / self.deriv, 0.0)
 
             return DualNumber(
-                self.val / other.val,
-                (self.deriv * other.val - self.val * other.deriv) / (other.val**2),
+                other.val / self.val,
+                (other.val**2) / (self.val * other.deriv - self.deriv * other.val),
             )
 
         return DualNumber(self.val / other, self.deriv / other)
